@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lenskey — photo booth</title>
+<link rel="stylesheet" href="style.css">
+<script src="booth.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="./" aria-label="lenskey home">lenskey<span>.</span></a><span class="header-label">photo booth</span></header>
+<main>
+  <section id="intro" class="intro">
+    <svg class="drawing" viewBox="0 0 240 185" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M36 69Q37 52 59 54l38-1 9-19 42 1 9 18 36 2q12 1 12 15l-1 68q0 12-14 13l-139 1q-15-1-16-16z"/>
+        <path d="M156 100c1 21-15 37-36 37s-37-15-37-35 16-36 37-36 35 13 36 34z"/>
+        <path d="M144 100c0 14-10 25-24 25s-25-10-25-23 11-24 24-24 24 9 25 22zM101 98q2-9 12-12M54 74l17-1 1 11H54zM174 73l14 0M37 132l31-1m103 0 33-1"/>
+        <path stroke="#a23739" d="m203 34 10-12m-3 21 17-3M68 24v20m-9-10 18-1M166 164l8 8m-69-13-5 10"/>
+      </g>
+    </svg>
+    <h1>lenskey<span>.</span></h1>
+    <button id="enter" class="primary">Enter booth <span aria-hidden="true">↗</span></button>
+  </section>
+
+  <section id="booth" hidden aria-label="Shoot">
+    <div class="studio">
+      <div class="camera-panel">
+        <div class="bar"><h1>Shoot</h1><div class="camera-meta"><span id="camera-state" role="status">Camera off</span><span id="capacity">00 / 16</span></div></div>
+        <div class="view">
+          <canvas id="live" width="640" height="800" aria-label="Camera preview"></canvas>
+          <div id="camera-message" class="camera-message">Start the camera to begin</div>
+          <div id="countdown" aria-hidden="true"></div>
+          <div id="flash"></div>
+        </div>
+        <div class="actions"><button id="camera">Start camera</button><button id="shutter" class="primary" disabled>Shoot <kbd>Space</kbd></button><button id="cancel-shot" hidden>Cancel</button></div>
+        <p id="status" role="status"></p>
+      </div>
+      <div class="settings">
+        <label>Screen light preset
+          <select id="light-preset">
+            <option value="#ffffff">Daylight</option>
+            <optgroup label="Color fill">
+              <option value="#ff2429">Red</option><option value="#f99ebc">Soft Pink</option>
+              <option value="#e62bea">Magenta</option><option value="#5bb4bf">Teal</option>
+              <option value="#24deee">Cyan</option><option value="#8ce92c">Lime</option>
+              <option value="#beff9b">Mint</option><option value="#ffe537">Golden Yellow</option>
+            </optgroup>
+            <optgroup label="Soft fill">
+              <option value="#ffe8d3">Soft Amber</option><option value="#ffdee8">Rose</option>
+              <option value="#e0eeff">Cool Blue</option>
+            </optgroup>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <label>Light tint <output id="light-tint-value" for="light-tint">65%</output>
+          <input id="light-tint" type="range" min="0" max="100" value="65">
+        </label>
+        <label>Screen light color <input id="light" type="color" value="#ffffff"></label>
+        <label>Shooting mode
+          <select id="shoot-mode">
+            <option value="single">Single shot</option>
+            <option value="four">Four-shot session</option>
+          </select>
+        </label>
+        <label>Countdown
+          <select id="duration">
+            <option value="3">3 seconds</option><option value="5" selected>5 seconds</option>
+            <option value="10">10 seconds</option>
+          </select>
+        </label>
+        <label>Portrait backdrop
+          <select id="backdrop">
+            <option value="room">Camera background</option><option value="#121110">Black</option>
+            <option value="gray">Charcoal gradient</option><option value="#18263d">Navy</option>
+            <option value="velvet">Burgundy velvet</option><option value="#df7136">Orange</option>
+            <option value="#f3e8d3">Cream</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <section class="prints">
+      <div class="bar"><h2>Contact sheet</h2><button id="import-button">Import photos</button></div>
+      <input id="import-photos" type="file" accept="image/*" multiple hidden>
+      <p id="import-status" role="status" hidden></p>
+      <p id="empty">Your photos will appear here.</p>
+      <div id="gallery"></div>
+    </section>
+    <section class="assembly">
+      <div class="print-controls">
+        <h2>Print</h2>
+        <label>Layout <select id="layout">
+          <option value="single">Single</option><option value="quad">Four frames · 2 × 2</option>
+          <option value="strip">Four frames · Vertical strip</option><option value="nine">Nine frames · 3 × 3</option>
+          <option value="motion">Live photo · 2–4 frames</option>
+        </select></label>
+        <label>Paper <select id="paper">
+          <option value="plain">Borderless</option><option value="ivory">Ivory</option>
+          <option value="ink">Ink</option><option value="plaid">Pine tartan</option>
+          <option value="plum">Plum tartan</option><option value="denim">Indigo denim</option>
+          <option value="stripe">Striped denim</option>
+          <option value="leopard">Leopard print</option>
+        </select></label>
+        <label>Photo size <output id="scale-value" for="scale">100%</output>
+          <input id="scale" type="range" min="20" max="100" value="100">
+        </label>
+        <p id="selection" role="status"></p>
+        <div class="export-actions">
+          <button id="export" class="primary" disabled>Download PNG</button>
+          <button id="share" disabled>Share</button>
+        </div>
+        <p id="export-status" role="status" hidden></p>
+      </div>
+      <div class="proof"><p id="proof-empty">Select photos to preview the print.</p><canvas id="proof" aria-label="Print preview" hidden></canvas></div>
+    </section>
+  </section>
+</main>
+<footer><a href="https://github.com/EuniceGu1103" target="_blank" rel="noopener noreferrer">GitHub / EuniceGu1103 ↗</a></footer>
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button class="close-dialog" aria-label="Close share dialog">×</button></form>
+  <h2 id="share-title">Share your export</h2>
+  <p id="share-status" role="status"></p>
+  <div class="export-actions">
+    <button id="share-download" class="primary" disabled>Download file</button>
+    <button id="share-native" disabled>Open system share</button>
+  </div>
+  <p>Download the file to attach it in any of these apps.</p>
+  <nav class="social-links" aria-label="Social apps">
+    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+    <a href="https://www.xiaohongshu.com/" target="_blank" rel="noopener noreferrer">Rednote ↗</a>
+    <a href="https://www.wechat.com/" target="_blank" rel="noopener noreferrer">WeChat ↗</a>
+    <a href="https://www.threads.com/" target="_blank" rel="noopener noreferrer">Threads ↗</a>
+    <a href="https://x.com/compose/post" target="_blank" rel="noopener noreferrer">X ↗</a>
+    <a href="https://www.tiktok.com/upload" target="_blank" rel="noopener noreferrer">TikTok ↗</a>
+  </nav>
+</dialog>
+<dialog id="save-photo-dialog" aria-labelledby="save-photo-title">
+  <form method="dialog"><button class="close-dialog" aria-label="Close photo preview">×</button></form>
+  <h2 id="save-photo-title">Save to Photos</h2>
+  <p>Touch and hold the image, then choose your device’s save image action.</p>
+  <img id="save-photo-image" alt="Your exported lenskey photo">
+  <button id="save-photo-file">Download file</button>
+</dialog>
+</body>
+</html>
