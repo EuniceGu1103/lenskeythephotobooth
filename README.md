@@ -1,50 +1,47 @@
 # lenskey
 
-[Open the booth · 打开照相馆](https://eunicegu1103.github.io/lenskeythephotobooth/) · [中文](#中文) · [English](#english)
-
-## 中文
-
-lenskey 是一个网页版自拍照相馆。你可以用屏幕补光，拍单张或四连拍，也可以导入已有照片，再调色、排版并保存。
-
-### 拍摄与选片
-
-1. 打开网站，点 **Enter booth → Start camera**，允许摄像头权限。手机和平板在取景框下方显示 **0.5× / 1×** 按钮，默认选中 **1×** 并优先调用标准前置镜头。如果浏览器仅提供超广角画面，1× 会裁切中央画面。点 **0.5×** 可回到设备提供的最宽前置视角，实际倍率取决于镜头和浏览器。
-2. 在 **Screen light preset** 选补光色，用 **Light tint** 调整颜色浓度，或用 **Screen light color** 自选颜色。补光改变的是页面屏幕颜色。要换照片中的背景，请用 **Portrait backdrop**，可选现场背景、炭灰渐变、酒红丝绒、奶油白等。
-3. 点 **Shoot** 或按空格，默认倒数 5 秒，可改为 3 秒或 10 秒。选 **Four-shot session** 会连续拍四张并自动排成长条。点 **Cancel** 或按 Esc 可中止，已拍的底片会保留。
-4. 用 **Import photos** 导入已有照片也可以直接开始。底片区最多保留 16 张，每张拍完后可单独加滤镜，人物与背景一起调色。黑白菲林有 **Classic、Soft Matte、Deep Noir、Fine Grain**，其中 Soft Matte 反差最低，Deep Noir 黑位最深。
-
-### 排版、保存与分享
-
-- **拼图** · 按想要的顺序选照片，再选单张、2×2、四张竖条或 3×3。相纸可选纯色、格纹、牛仔布、豹纹或无边框。有相纸时可用 **Photo size** 改照片大小。
-- **动态照片** · 选择 **Live photo** 并勾选 2–4 张，可预览循环切换。导出的是无声短片，浏览器支持时优先生成 MP4，否则生成 WebM。
-- **保存与分享** · 单张和拼图可导出 PNG，右下角带手绘 lenskey 水印。手机或平板上点 **Save to Photos**，再选设备提供的存储图像操作。没有这一选项时，可在图片预览里长按保存，或下载文件。**Share** 可打开系统分享菜单，也提供 Rednote、Instagram 等平台的入口。
-- **离开前先保存** · 底片仅保留在当前页面内存中，刷新或关闭页面后会清空。虚拟人像背景会按需加载 MediaPipe，人像分割在浏览器中完成。
+[Open the photo booth · 打开照相馆](https://eunicegu1103.github.io/lenskeythephotobooth/) · [English](#english) · [中文](#中文)
 
 ## English
 
-lenskey is a browser photo booth with screen lighting, single shots, timed four-shot sessions, and photo imports. Grade your photos after capture, arrange a print, and save or share the result.
+lenskey is a browser photo booth for taking selfies, making vintage-style prints, and turning a few favorite frames into a motion clip. You can start with your camera or import photos you already have.
 
-### Capture and choose frames
+### Take a photo
 
-1. Open **Enter booth → Start camera** and allow camera access. On phones and tablets, the **0.5× / 1×** buttons sit below the preview. **1×** is selected initially and prefers the standard front camera. If the browser only exposes an ultra-wide feed, 1× crops the center. **0.5×** shows the widest available front view; the actual magnification depends on the camera and browser.
-2. Choose a **Screen light preset**, adjust **Light tint**, or choose a **Screen light color**. Use **Portrait backdrop** separately to keep the camera background or switch to options such as charcoal gradient, burgundy velvet, or cream.
-3. Click **Shoot** or press Space. The default countdown is 5 seconds, with 3- and 10-second options. **Four-shot session** takes four timed shots and arranges them into a vertical strip. Press Esc or click **Cancel** to stop and keep any frames already captured.
-4. Use **Import photos** to start with existing images. The contact sheet holds up to 16 frames. Each filter grades the full photo, including its background. Try **Classic**, lower-contrast **Soft Matte**, higher-contrast **Deep Noir**, or **Fine Grain** for black and white.
+1. Choose **Enter booth → Start camera** and allow camera access. On phones and tablets, the **0.5× / 1×** buttons are below the preview. **1×** is selected by default and uses the standard front camera when the browser exposes it. On an ultra-wide-only feed, **1×** uses a center crop. **0.5×** shows the widest available front-camera view.
+2. Use **Screen light preset**, **Light tint**, or **Screen light color** to turn the display into a fill light. **Portrait backdrop** changes the background inside the photo, with options such as charcoal gradient, burgundy velvet, and cream.
+3. Press Space or choose **Shoot**. The timer defaults to five seconds, with three- and ten-second options. **Four-shot session** counts down before each shot and assembles a strip automatically. Choose **Cancel** or press Esc to stop. Frames already taken stay in the contact sheet.
 
-### Arrange, save, and share
+### Edit and arrange
 
-- **Prints** · Select frames in order, then pick a single print, 2×2 grid, four-frame strip, or 3×3 grid. Choose solid, tartan, denim, leopard, or borderless paper. **Photo size** scales the frame group on patterned or solid paper.
-- **Motion** · Choose **Live photo** and select 2–4 frames. The preview loops through them. Export creates a silent MP4 or WebM clip, depending on browser support.
-- **Exports** · Individual frames and collages download as PNGs with the hand-drawn lenskey watermark. On mobile, choose **Save to Photos**, then select your device’s save-image action. If needed, touch and hold the image preview to save it or use the file-download option. **Share** offers the system share menu and links to services such as Rednote and Instagram.
-- **Before you leave** · Save any images you want to keep. Frames are held in the current page and cleared when it closes or reloads. Virtual backgrounds load MediaPipe on demand and segment portraits in your browser.
+- **Contact sheet.** Capture or import up to 16 frames. Choose filters after capture to grade the whole image, including its backdrop. For black and white, try **Soft Matte** for gentler contrast, **Deep Noir** for deeper shadows, **Classic** for a traditional film look, or **Fine Grain** for subtler texture.
+- **Print layouts.** Select frames in the order you want them to appear. Choose a single portrait, a 2×2 grid, a four-frame vertical strip, or a 3×3 grid. Add plaid, denim, leopard print, or solid paper. Use **Photo size** to adjust the image area on the paper, or choose **Borderless** for edge-to-edge photos.
+- **Motion clips.** In **Live photo**, select two to four frames to preview them in a loop. The export is a silent MP4 or WebM clip, depending on the browser.
 
-### Run locally · 本地运行
+### Save and share
 
-Serve the files in the repository root on localhost or HTTPS for camera access.  
-请通过 localhost 或 HTTPS 打开仓库根目录中的网页，浏览器才能申请摄像头权限。
+Individual photos and collages export as PNGs with a hand-drawn lenskey watermark. On a phone or tablet, tap **Save to Photos** and choose your device’s save-image action. If that action is unavailable, try long-pressing the image preview or downloading the file. **Share** opens the system share menu when supported and includes links to services such as Instagram, Rednote, and WeChat.
 
-```sh
-python3 -m http.server 8765 --bind 127.0.0.1
-```
+Save the frames you want to keep before closing or reloading the page. The contact sheet lives in the current tab, and virtual backgrounds process camera frames in your browser.
 
-[Open localhost · 打开本地预览](http://127.0.0.1:8765/) · [Screen-light reference · 补光参考](https://xhslink.com/o/5IO3UzdmdqQ)
+## 中文
+
+lenskey 是一个网页版自拍照相馆。你可以直接拍照，也可以导入相册里的照片，做成复古相纸拼图、竖版照相条或动态短片。
+
+### 拍摄
+
+1. 点击 **Enter booth → Start camera**，允许使用摄像头。手机和平板的取景框下方有 **0.5× / 1×** 切换按钮。默认选中 **1×**，优先使用浏览器提供的标准前置镜头。浏览器只提供超广角画面时，**1×** 会裁切画面中央。**0.5×** 显示设备可用的最宽前置视角。
+2. 用 **Screen light preset** 选择补光色，拖动 **Light tint** 调整颜色浓度，也可以用 **Screen light color** 自选颜色。想换照片里的背景，可以在 **Portrait backdrop** 里选炭灰渐变、酒红丝绒或奶油白等。
+3. 按空格或点击 **Shoot**。倒数默认为 5 秒，也可切换到 3 秒或 10 秒。**Four-shot session** 每张单独倒数，拍完自动排成竖条。点击 **Cancel** 或按 Esc 可停止连拍，已拍的照片会保留。
+
+### 选片与排版
+
+- **底片区。** 拍摄和导入共可保留 16 张。滤镜在拍完后单独选择，人物和背景一起调色。黑白菲林里，**Soft Matte** 反差柔和，**Deep Noir** 暗部更深，**Classic** 有经典菲林的明暗和颗粒，**Fine Grain** 的颗粒更细。
+- **相纸拼图。** 按想要的顺序选片，再挑单张、2×2 四宫格、四张竖条或 3×3 九宫格。可搭配格纹、牛仔布、豹纹或纯色相纸，用 **Photo size** 调整相纸上的照片大小。**Borderless** 适合做满版拼图。
+- **动态短片。** 在 **Live photo** 里选择 2–4 张即可预览循环切换，导出为无声 MP4 或 WebM，具体格式取决于浏览器。
+
+### 保存与分享
+
+单张和拼图可保存为 PNG，带有手绘 lenskey 水印。在手机或平板上点 **Save to Photos**，再选择系统提供的相册保存操作；也可长按图片预览保存或下载文件。**Share** 在设备支持时会打开系统分享菜单，弹窗也有 Instagram、Rednote 和微信等入口。
+
+刷新或关闭页面前，记得保存要留的照片。底片只保留在当前标签页，虚拟背景在浏览器内处理。
