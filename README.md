@@ -8,7 +8,7 @@ lenskey 是一个网页版自拍照相馆。你可以用屏幕补光，拍单张
 
 ### 拍摄与选片
 
-1. 打开网站，点 **Enter booth → Start camera**，允许摄像头权限。手机和平板默认使用前置 1× 取景。浏览器提供标准前置镜头或可验证的 1× 缩放时，优先使用它们。只提供超广角画面时，页面会裁切中央画面以接近 1×。如果 iPad 的前置镜头无法识别，页面也会默认采用较紧的取景。需要更宽的画面时，可在出现的 **Front framing** 菜单中选择 **Full sensor view**。
+1. 打开网站，点 **Enter booth → Start camera**，允许摄像头权限。手机和平板在取景框下方显示 **0.5× / 1×** 按钮，默认选中 **1×** 并优先调用标准前置镜头。如果浏览器仅提供超广角画面，1× 会裁切中央画面。点 **0.5×** 可回到设备提供的最宽前置视角，实际倍率取决于镜头和浏览器。
 2. 在 **Screen light preset** 选补光色，用 **Light tint** 调整颜色浓度，或用 **Screen light color** 自选颜色。补光改变的是页面屏幕颜色。要换照片中的背景，请用 **Portrait backdrop**，可选现场背景、炭灰渐变、酒红丝绒、奶油白等。
 3. 点 **Shoot** 或按空格，默认倒数 5 秒，可改为 3 秒或 10 秒。选 **Four-shot session** 会连续拍四张并自动排成长条。点 **Cancel** 或按 Esc 可中止，已拍的底片会保留。
 4. 用 **Import photos** 导入已有照片也可以直接开始。底片区最多保留 16 张，每张拍完后可单独加滤镜，人物与背景一起调色。黑白菲林有 **Classic、Soft Matte、Deep Noir、Fine Grain**，其中 Soft Matte 反差最低，Deep Noir 黑位最深。
@@ -26,7 +26,7 @@ lenskey is a browser photo booth with screen lighting, single shots, timed four-
 
 ### Capture and choose frames
 
-1. Open **Enter booth → Start camera** and allow camera access. Phones and tablets start with front-facing 1× framing. When available, lenskey prefers the standard front camera or a verified hardware 1× setting. If the browser only exposes an ultra-wide feed, lenskey crops its center to approximate 1×. On an iPad with an unidentified front camera, tighter framing is the default as well. When **Front framing** is available, use **Full sensor view** for a wider shot.
+1. Open **Enter booth → Start camera** and allow camera access. On phones and tablets, the **0.5× / 1×** buttons sit below the preview. **1×** is selected initially and prefers the standard front camera. If the browser only exposes an ultra-wide feed, 1× crops the center. **0.5×** shows the widest available front view; the actual magnification depends on the camera and browser.
 2. Choose a **Screen light preset**, adjust **Light tint**, or choose a **Screen light color**. Use **Portrait backdrop** separately to keep the camera background or switch to options such as charcoal gradient, burgundy velvet, or cream.
 3. Click **Shoot** or press Space. The default countdown is 5 seconds, with 3- and 10-second options. **Four-shot session** takes four timed shots and arranges them into a vertical strip. Press Esc or click **Cancel** to stop and keep any frames already captured.
 4. Use **Import photos** to start with existing images. The contact sheet holds up to 16 frames. Each filter grades the full photo, including its background. Try **Classic**, lower-contrast **Soft Matte**, higher-contrast **Deep Noir**, or **Fine Grain** for black and white.

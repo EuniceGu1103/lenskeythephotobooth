@@ -73,3 +73,10 @@ input[type=color] { width:66px; height:38px; padding:2px; background:white; bord
 @keyframes print-reveal { from { clip-path:inset(0 0 100% 0); } to { clip-path:inset(0); } }
 @media (prefers-reduced-motion:reduce) { .print-reveal { animation:none; } }
 .settings input[type=range] { width:100%; accent-color:var(--accent); }
+
+.framing-row { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; }
+.framing-row:has(.framing-picker:not([hidden])) { margin:0 0 14px; }
+.framing-picker { display:inline-flex; padding:3px; gap:3px; border:1px solid var(--line); border-radius:999px; background:#f6f3ef; }
+.framing-picker button { min-width:57px; min-height:44px; padding:4px 11px; border:1px solid transparent; border-radius:999px; background:transparent; font-weight:700; }
+.framing-picker button[aria-pressed=true] { background:var(--ink); color:white; }
+#front-framing-status { font-size:12px; }

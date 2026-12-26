@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>lenskey — photo booth</title>
-<link rel="stylesheet" href="style.css">
-<script src="booth.js" defer></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="booth.js?v=3" defer></script>
 </head>
 <body>
 <header><a class="brand" href="./" aria-label="lenskey home">lenskey<span>.</span></a><span class="header-label">photo booth</span></header>
@@ -33,6 +33,13 @@
           <div id="countdown" aria-hidden="true"></div>
           <div id="flash"></div>
         </div>
+        <div class="framing-row">
+          <div id="front-framing-control" class="framing-picker" role="group" aria-label="Front camera framing">
+            <button id="front-wide" type="button" aria-label="0.5× wide framing" aria-pressed="false">0.5×</button>
+            <button id="front-standard" type="button" aria-label="1× standard framing" aria-pressed="true">1×</button>
+          </div>
+          <span id="front-framing-status" role="status"></span>
+        </div>
         <div class="actions"><button id="camera">Start camera</button><button id="shutter" class="primary" disabled>Shoot <kbd>Space</kbd></button><button id="cancel-shot" hidden>Cancel</button></div>
         <p id="status" role="status"></p>
       </div>
@@ -57,12 +64,6 @@
           <input id="light-tint" type="range" min="0" max="100" value="65">
         </label>
         <label>Screen light color <input id="light" type="color" value="#ffffff"></label>
-        <label id="front-framing-control" hidden>Front framing
-          <select id="front-framing">
-            <option value="standard">1× framing</option>
-            <option value="full">Full sensor view</option>
-          </select>
-        </label>
         <label>Shooting mode
           <select id="shoot-mode">
             <option value="single">Single shot</option>
