@@ -1041,9 +1041,8 @@ function drawDenimPrint(surface, items, cols, rows, scale) {
   const gap = rows === 4 ? 18 : 24;
   const gridW = cols * width + (cols - 1) * gap;
   const gridH = rows * height + (rows - 1) * gap;
-  const single = cols * rows === 1;
-  const w = surface.width = single ? 1500 : Math.round(Math.max(gridW * 1.26, gridH * .38, 1050));
-  const h = surface.height = single ? 1950 : Math.round(Math.max(gridH * 1.30, w * 1.10));
+  const w = surface.width = 1500;
+  const h = surface.height = 1950;
   const context = surface.getContext("2d");
   const cloth = context.createPattern(denimCloth ?? paperTile("denim"), "repeat");
   const shade = context.createLinearGradient(0, 0, w, h);
@@ -1055,29 +1054,20 @@ function drawDenimPrint(surface, items, cols, rows, scale) {
   context.fillStyle = shade;
   context.fillRect(0, 0, w, h);
 
-  const opening = h * .745;
-  const left = w * .086;
-  const right = w * .925;
-  const pocketDrop = Math.min(w * .43, h * .22);
-  const dip = w * .027;
-  const seamWidth = Math.max(3, w * .005);
-  const welt = new Path2D(`M${left} ${opening} Q${w * .46} ${opening + dip} ${right} ${opening - dip * .38}`);
-  const pocket = new Path2D(
-    `M${left} ${opening} Q${w * .46} ${opening + dip} ${right} ${opening - dip * .38} ` +
-    `L${right - w * .043} ${opening + pocketDrop * .71} ` +
-    `Q${w * .83} ${opening + pocketDrop * .87} ${w * .545} ${opening + pocketDrop} ` +
-    `Q${w * .50} ${opening + pocketDrop * 1.025} ${w * .45} ${opening + pocketDrop * .98} ` +
-    `L${left + w * .065} ${opening + pocketDrop * .77} Z`
-  );
+  const opening = h * .68;
+  const seamWidth = w * .005;
+  const lip = `M-70 ${opening + 41} Q${w * .48} ${opening + 6} ${w + 70} ${opening - 40}`;
+  const welt = new Path2D(lip);
+  const pocket = new Path2D(`${lip} L${w + 70} ${h + 70} H-70 Z`);
   denimSeam(context, new Path2D(`M${w * .047} 0 Q${w * .036} ${h * .5} ${w * .057} ${h}`), seamWidth, .62);
 
-  const fit = Math.min((w * .74) / gridW, (h * .64) / gridH);
+  const fit = Math.min((w * .61) / gridW, (h * .64) / gridH);
   const zoom = scale * fit;
   const paperW = gridW * zoom;
   const paperH = gridH * zoom;
-  const border = Math.max(9, Math.min(26, w * .016));
-  const paperBottom = opening + w * .015;
-  const foot = border + paperW * .037 + w * .029;
+  const border = Math.max(9, 24 * scale);
+  const lastFrameH = height * zoom;
+  const paperBottom = opening + lastFrameH * .22;
   context.save();
   context.translate(w * .505, paperBottom);
   context.rotate(-Math.PI / 52);
@@ -1085,9 +1075,9 @@ function drawDenimPrint(surface, items, cols, rows, scale) {
   context.shadowBlur = w * .024;
   context.shadowOffsetY = w * .008;
   context.fillStyle = "#f4ead7";
-  context.fillRect(-paperW / 2 - border, -paperH - foot - border, paperW + 2 * border, paperH + foot + border);
+  context.fillRect(-paperW / 2 - border, -paperH - border, paperW + 2 * border, paperH + 2 * border);
   context.shadowColor = "transparent";
-  context.translate(-paperW / 2, -paperH - foot);
+  context.translate(-paperW / 2, -paperH);
   context.scale(zoom, zoom);
   drawPrintFrames(context, items, cols, rows, width, height, gap);
   context.restore();
@@ -1101,30 +1091,25 @@ function drawDenimPrint(surface, items, cols, rows, scale) {
   context.restore();
   context.save();
   context.clip(pocket);
-  const fold = context.createLinearGradient(0, opening, 0, opening + pocketDrop);
+  context.save();
+  context.translate(51, 32);
+  context.fillStyle = cloth;
+  context.fillRect(-51, -32, w, h);
+  context.restore();
+  const fold = context.createLinearGradient(0, opening - 42, 0, h);
   fold.addColorStop(0, "#eaf5ff80");
   fold.addColorStop(.105, "#d9e9f258");
-  fold.addColorStop(.21, "#2d4b643a");
-  fold.addColorStop(.93, "#1b365219");
-  fold.addColorStop(1, "#15283c77");
+  fold.addColorStop(.20, "#2d4b643a");
+  fold.addColorStop(.48, "#e2edfa29");
+  fold.addColorStop(1, "#1b365243");
   context.fillStyle = fold;
-  context.fillRect(left, opening - dip, right - left, pocketDrop + dip * 2);
+  context.fillRect(0, opening - 42, w, h - opening + 42);
   context.restore();
-  denimSeam(context, pocket, seamWidth, .8);
+  denimSeam(context, welt, seamWidth, .8);
   context.save();
   context.translate(0, seamWidth * 2.7);
   denimSeam(context, welt, seamWidth * .76);
   context.restore();
-  for (const [x, y] of [[left + w * .017, opening + seamWidth * 3], [right - w * .017, opening - dip * .38 + seamWidth * 3]]) {
-    context.beginPath();
-    context.fillStyle = "#8e7255";
-    context.arc(x, y, seamWidth * 1.35, 0, Math.PI * 2);
-    context.fill();
-    context.beginPath();
-    context.fillStyle = "#d6b995";
-    context.arc(x - seamWidth * .18, y - seamWidth * .28, seamWidth * .86, 0, Math.PI * 2);
-    context.fill();
-  }
   watermark(context, w, h, width);
 }
 
