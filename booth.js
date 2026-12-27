@@ -878,11 +878,16 @@ const paperTiles = new Map();
 
 function paperTile(kind) {
   if (paperTiles.has(kind)) return paperTiles.get(kind);
+  if (kind.endsWith("-fleece")) {
+    const tile = brushedTartan(paperTile(kind.replace("-fleece", "")));
+    paperTiles.set(kind, tile);
+    return tile;
+  }
   const tartan = tartans[kind];
   const size = tartan?.period ?? (kind === "leopard" ? 232 : 144);
   const tile = canvas(size, size);
   const context = tile.getContext("2d");
-  context.fillStyle = tartan?.base ?? (kind === "leopard" ? "#bc8c5c" : "#344357");
+  context.fillStyle = tartan?.base ?? (kind === "leopard" ? "#bc8c5c" : kind === "denim" ? "#8baac1" : "#344357");
   context.fillRect(0, 0, size, size);
   if (tartan) {
     for (const [x, w, color] of tartan.warp) {
@@ -917,6 +922,212 @@ function paperTile(kind) {
   return tile;
 }
 
+function brushedTartan(source) {
+  const size = source.width * 2;
+  const tile = canvas(size, size);
+  const context = tile.getContext("2d", {willReadFrequently: true});
+  context.imageSmoothingEnabled = true;
+  context.drawImage(source, 0, 0, size, size);
+  const threads = context.getImageData(0, 0, size, size).data;
+  const pixels = context.createImageData(size, size);
+  let seed = 62933;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const wrap = value => (value + size) % size;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const offset = (y * size + x) * 4;
+      const nearby = (wrap(y + Math.round((random() - .5) * 8)) * size +
+        wrap(x + Math.round((random() - .5) * 8))) * 4;
+      const grain = (random() - .5) * 27;
+      for (let ch = 0; ch < 3; ch++) pixels.data[offset + ch] = threads[nearby + ch] + grain + 8;
+      pixels.data[offset + 3] = 255;
+    }
+  }
+  context.putImageData(pixels, 0, 0);
+  context.lineCap = "round";
+  for (let strand = 0; strand < size * size / 23; strand++) {
+    const x = random() * size;
+    const y = random() * size;
+    const length = 4 + random() * 18;
+    const bend = (random() - .5) * 14;
+    const direction = random() * Math.PI * 2;
+    const dx = Math.cos(direction) * length;
+    const dy = Math.sin(direction) * length;
+    const index = (Math.floor(y) * size + Math.floor(x)) * 4;
+    const lift = random() > .26 ? 65 : -32;
+    const channels = [0, 1, 2].map(ch => Math.max(0, Math.min(255, pixels.data[index + ch] + lift)));
+    context.strokeStyle = `rgb(${channels.join(" ")} / ${.24 + random() * .36})`;
+    context.lineWidth = .55 + random() * 1.65;
+    for (const tx of [-size, 0, size]) {
+      for (const ty of [-size, 0, size]) {
+        const sx = x + tx;
+        const sy = y + ty;
+        if (sx < -26 || sy < -26 || sx > size + 26 || sy > size + 26) continue;
+        context.beginPath();
+        context.moveTo(sx, sy);
+        context.quadraticCurveTo(sx + dx * .5 + bend, sy + dy * .5, sx + dx, sy + dy);
+        context.stroke();
+      }
+    }
+  }
+  return tile;
+}
+
+let denimCloth;
+let denimLoading;
+
+function loadDenimCloth() {
+  if (denimLoading) return denimLoading;
+  denimLoading = new Promise(resolve => {
+    const fabric = new Image();
+    fabric.onload = () => {
+      const side = 850;
+      const overlap = 36;
+      const size = side + overlap;
+      const raw = canvas(size, size);
+      const texture = raw.getContext("2d", {willReadFrequently: true});
+      texture.drawImage(fabric, 0, 0, size, size);
+      const source = texture.getImageData(0, 0, size, size).data;
+      denimCloth = canvas(side, side);
+      const tile = denimCloth.getContext("2d");
+      const result = tile.createImageData(side, side);
+      for (let y = 0; y < side; y++) {
+        const blendY = Math.max(0, 1 - y / overlap);
+        const nextY = blendY ? y + side : y;
+        for (let x = 0; x < side; x++) {
+          const blendX = Math.max(0, 1 - x / overlap);
+          const nextX = blendX ? x + side : x;
+          const output = (y * side + x) * 4;
+          for (let ch = 0; ch < 3; ch++) {
+            const top = source[(y * size + x) * 4 + ch] * (1 - blendX) +
+              source[(y * size + nextX) * 4 + ch] * blendX;
+            const bottom = source[(nextY * size + x) * 4 + ch] * (1 - blendX) +
+              source[(nextY * size + nextX) * 4 + ch] * blendX;
+            result.data[output + ch] = top * (1 - blendY) + bottom * blendY;
+          }
+          result.data[output + 3] = 255;
+        }
+      }
+      tile.putImageData(result, 0, 0);
+      resolve();
+    };
+    fabric.onerror = () => resolve();
+    fabric.src = "light-denim.jpg";
+  });
+  denimLoading.then(() => {
+    if (get("paper").value === "denim") updateProof();
+  });
+  return denimLoading;
+}
+
+function denimSeam(context, path, size, opacity = 1) {
+  context.save();
+  context.globalAlpha = opacity;
+  context.lineCap = "round";
+  context.strokeStyle = "#344a62";
+  context.lineWidth = size * 1.65;
+  context.stroke(path);
+  context.strokeStyle = "#e4c69b";
+  context.lineWidth = size * .65;
+  context.setLineDash([size * 1.25, size * 1.15]);
+  context.stroke(path);
+  context.restore();
+}
+
+function drawDenimPrint(surface, items, cols, rows, scale) {
+  const gap = rows === 4 ? 18 : 24;
+  const gridW = cols * width + (cols - 1) * gap;
+  const gridH = rows * height + (rows - 1) * gap;
+  const single = cols * rows === 1;
+  const w = surface.width = single ? 1500 : Math.round(Math.max(gridW * 1.26, gridH * .38, 1050));
+  const h = surface.height = single ? 1950 : Math.round(Math.max(gridH * 1.30, w * 1.10));
+  const context = surface.getContext("2d");
+  const cloth = context.createPattern(denimCloth ?? paperTile("denim"), "repeat");
+  const shade = context.createLinearGradient(0, 0, w, h);
+  shade.addColorStop(0, "#fcfeff22");
+  shade.addColorStop(.55, "#8da7be10");
+  shade.addColorStop(1, "#192e4b2e");
+  context.fillStyle = cloth;
+  context.fillRect(0, 0, w, h);
+  context.fillStyle = shade;
+  context.fillRect(0, 0, w, h);
+
+  const opening = h * .745;
+  const left = w * .086;
+  const right = w * .925;
+  const pocketDrop = Math.min(w * .43, h * .22);
+  const dip = w * .027;
+  const seamWidth = Math.max(3, w * .005);
+  const welt = new Path2D(`M${left} ${opening} Q${w * .46} ${opening + dip} ${right} ${opening - dip * .38}`);
+  const pocket = new Path2D(
+    `M${left} ${opening} Q${w * .46} ${opening + dip} ${right} ${opening - dip * .38} ` +
+    `L${right - w * .043} ${opening + pocketDrop * .71} ` +
+    `Q${w * .83} ${opening + pocketDrop * .87} ${w * .545} ${opening + pocketDrop} ` +
+    `Q${w * .50} ${opening + pocketDrop * 1.025} ${w * .45} ${opening + pocketDrop * .98} ` +
+    `L${left + w * .065} ${opening + pocketDrop * .77} Z`
+  );
+  denimSeam(context, new Path2D(`M${w * .047} 0 Q${w * .036} ${h * .5} ${w * .057} ${h}`), seamWidth, .62);
+
+  const fit = Math.min((w * .74) / gridW, (h * .64) / gridH);
+  const zoom = scale * fit;
+  const paperW = gridW * zoom;
+  const paperH = gridH * zoom;
+  const border = Math.max(9, Math.min(26, w * .016));
+  const paperBottom = opening + w * .015;
+  const foot = border + paperW * .037 + w * .029;
+  context.save();
+  context.translate(w * .505, paperBottom);
+  context.rotate(-Math.PI / 52);
+  context.shadowColor = "#14253975";
+  context.shadowBlur = w * .024;
+  context.shadowOffsetY = w * .008;
+  context.fillStyle = "#f4ead7";
+  context.fillRect(-paperW / 2 - border, -paperH - foot - border, paperW + 2 * border, paperH + foot + border);
+  context.shadowColor = "transparent";
+  context.translate(-paperW / 2, -paperH - foot);
+  context.scale(zoom, zoom);
+  drawPrintFrames(context, items, cols, rows, width, height, gap);
+  context.restore();
+
+  context.save();
+  context.shadowColor = "#12233d80";
+  context.shadowBlur = w * .012;
+  context.shadowOffsetY = -w * .005;
+  context.fillStyle = cloth;
+  context.fill(pocket);
+  context.restore();
+  context.save();
+  context.clip(pocket);
+  const fold = context.createLinearGradient(0, opening, 0, opening + pocketDrop);
+  fold.addColorStop(0, "#eaf5ff80");
+  fold.addColorStop(.105, "#d9e9f258");
+  fold.addColorStop(.21, "#2d4b643a");
+  fold.addColorStop(.93, "#1b365219");
+  fold.addColorStop(1, "#15283c77");
+  context.fillStyle = fold;
+  context.fillRect(left, opening - dip, right - left, pocketDrop + dip * 2);
+  context.restore();
+  denimSeam(context, pocket, seamWidth, .8);
+  context.save();
+  context.translate(0, seamWidth * 2.7);
+  denimSeam(context, welt, seamWidth * .76);
+  context.restore();
+  for (const [x, y] of [[left + w * .017, opening + seamWidth * 3], [right - w * .017, opening - dip * .38 + seamWidth * 3]]) {
+    context.beginPath();
+    context.fillStyle = "#8e7255";
+    context.arc(x, y, seamWidth * 1.35, 0, Math.PI * 2);
+    context.fill();
+    context.beginPath();
+    context.fillStyle = "#d6b995";
+    context.arc(x - seamWidth * .18, y - seamWidth * .28, seamWidth * .86, 0, Math.PI * 2);
+    context.fill();
+  }
+  watermark(context, w, h, width);
+}
+
 function drawLeopard(context, size) {
   const rosette = new Path2D("M-15 -7 C-13 -14 0 -15 7 -10 L4 -5 C-2 -8 -9 -6 -10 0 C-12 5 -6 7 -3 9 L-7 12 C-13 10 -17 2 -15 -7 M11 -7 C18 -3 16 7 10 11 L4 12 L2 7 C9 5 10 0 8 -3 Z");
   let seed = 14377;
@@ -949,7 +1160,20 @@ function drawLeopard(context, size) {
   }
 }
 
+function drawPrintFrames(context, items, cols, rows, cellWidth, cellHeight, gap) {
+  for (let index = 0; index < cols * rows; index++) {
+    const x = index % cols * (cellWidth + gap);
+    const y = Math.floor(index / cols) * (cellHeight + gap);
+    if (items[index]) context.drawImage(items[index].image, x, y, cellWidth, cellHeight);
+    else {
+      context.fillStyle = "#eae4db";
+      context.fillRect(x, y, cellWidth, cellHeight);
+    }
+  }
+}
+
 function drawPrint(surface, items, cols, rows, paper, scale) {
+  if (paper === "denim") return drawDenimPrint(surface, items, cols, rows, scale);
   const framed = paper !== "plain";
   const centered = framed && cols * rows === 1;
   const strip = rows === 4;
@@ -973,15 +1197,7 @@ function drawPrint(surface, items, cols, rows, paper, scale) {
   context.save();
   context.translate(left, top);
   context.scale(actualScale, actualScale);
-  for (let index = 0; index < cols * rows; index++) {
-    const x = index % cols * (cellWidth + gap);
-    const y = Math.floor(index / cols) * (cellHeight + gap);
-    if (items[index]) context.drawImage(items[index].image, x, y, cellWidth, cellHeight);
-    else {
-      context.fillStyle = "#eae4db";
-      context.fillRect(x, y, cellWidth, cellHeight);
-    }
-  }
+  drawPrintFrames(context, items, cols, rows, cellWidth, cellHeight, gap);
   context.restore();
   watermark(context, surface.width, surface.height, centered ? width : cellWidth);
 }
@@ -1018,6 +1234,7 @@ function updateProof() {
   get("proof-empty").hidden = items.length > 0;
   proof.hidden = !items.length;
   if (!items.length) return;
+  if (paper === "denim") loadDenimCloth();
   let frameIndex = 0;
   const showFrame = () => {
     drawPrint(proof, motion ? [items[frameIndex]] : items, cols, rows, paper, scale);
@@ -1038,7 +1255,7 @@ function revealPrint() {
 
 function setDefaultScale() {
   const [cols, rows] = format();
-  get("scale").value = cols * rows === 1 ? "35" : "100";
+  get("scale").value = cols * rows === 1 && get("paper").value !== "denim" ? "35" : "100";
 }
 
 get("layout").onchange = () => {
@@ -1046,7 +1263,17 @@ get("layout").onchange = () => {
   setDefaultScale();
   updateGallery();
 };
-get("paper").onchange = updateProof;
+let previousPaper = get("paper").value;
+get("paper").onchange = () => {
+  const paper = get("paper").value;
+  const [cols, rows] = format();
+  if (cols * rows === 1) {
+    if (paper === "denim" && get("scale").value === "35") get("scale").value = "100";
+    if (previousPaper === "denim" && get("scale").value === "100") get("scale").value = "35";
+  }
+  previousPaper = paper;
+  updateProof();
+};
 get("scale").oninput = updateProof;
 
 function png(surface) {
@@ -1112,10 +1339,12 @@ function motionClip(items, settings) {
   });
 }
 
-function printExport() {
+async function printExport() {
   const settings = printSettings();
   const items = getSelectedPhotos();
-  if (motionMode()) return motionClip(items, settings);
+  const motion = motionMode();
+  if (settings.paper === "denim") await loadDenimCloth();
+  if (motion) return motionClip(items, settings);
   const output = canvas(1, 1);
   drawPrint(output, items, settings.cols, settings.rows, settings.paper, settings.scale);
   return png(output);
