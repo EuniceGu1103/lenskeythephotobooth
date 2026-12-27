@@ -761,7 +761,7 @@ get("import-photos").onchange = async event => {
 function photoPrint(photo) {
   const print = canvas(width, height);
   const context = print.getContext("2d");
-  context.drawImage(photo.image, 0, 0);
+  drawPhotoFrame(context, photo.image, 0, 0, width, height, photoBorder());
   watermark(context, width, height, width);
   return print;
 }
@@ -988,18 +988,47 @@ let redrawDenimPreview;
 let denimDrag;
 let denimFramePending = false;
 
+function loadPaperImage(url) {
+  return new Promise(resolve => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(undefined);
+    image.src = url;
+  });
+}
+
+function composeDenimCloth(fabric, embroidery) {
+  const composed = canvas(fabric.width, fabric.height);
+  const output = composed.getContext("2d");
+  output.drawImage(fabric, 0, 0);
+
+  // The edit is confined to the wordmark on the existing 1100 × 1429 photo.
+  const patch = canvas(embroidery.width, embroidery.height);
+  const treatment = patch.getContext("2d");
+  treatment.drawImage(embroidery, 0, 0);
+  treatment.globalCompositeOperation = "destination-in";
+  const feather = 25;
+  for (const horizontal of [true, false]) {
+    const length = horizontal ? patch.width : patch.height;
+    const mask = treatment.createLinearGradient(0, 0, horizontal ? length : 0, horizontal ? 0 : length);
+    mask.addColorStop(0, "#0000");
+    mask.addColorStop(feather / length, "#000");
+    mask.addColorStop(1 - feather / length, "#000");
+    mask.addColorStop(1, "#0000");
+    treatment.fillStyle = mask;
+    treatment.fillRect(0, 0, patch.width, patch.height);
+  }
+  output.drawImage(patch, 312, 1155);
+  return composed;
+}
+
 function loadDenimCloth() {
   if (denimLoading) return denimLoading;
-  denimLoading = new Promise(resolve => {
-    const fabric = new Image();
-    fabric.onload = () => {
-      denimCloth = fabric;
-      resolve();
-    };
-    fabric.onerror = () => resolve();
-    fabric.src = "indigo-embroidered-pocket.jpg";
-  });
-  denimLoading.then(() => {
+  denimLoading = Promise.all([
+    loadPaperImage("indigo-embroidered-pocket.jpg"),
+    loadPaperImage("denim-embroidery-detail.jpg")
+  ]).then(([fabric, embroidery]) => {
+    if (fabric && embroidery) denimCloth = composeDenimCloth(fabric, embroidery);
     if (get("paper").value === "denim") updateProof();
   });
   return denimLoading;
@@ -1030,14 +1059,14 @@ function drawDenimBackdrop(context, pocketOnly = false) {
   }
 }
 
-function drawDenimPrint(surface, items, cols, rows, scale, placement) {
+function drawDenimPrint(surface, items, cols, rows, scale, placement, photoEdge) {
   surface.width = denimWidth;
   surface.height = denimHeight;
   const context = surface.getContext("2d");
   drawDenimBackdrop(context);
 
   const {gap, zoom, paperW, paperH, frameH} = denimPrintGeometry(cols, rows, scale);
-  const border = Math.max(9, 24 * scale);
+  const border = photoEdge ? width * zoom * photoEdge.width : Math.max(9, 24 * scale);
   const paperBottom = 1336 + frameH * placement.depth;
   context.save();
   context.translate(denimWidth * (.505 + placement.x), paperBottom);
@@ -1046,7 +1075,7 @@ function drawDenimPrint(surface, items, cols, rows, scale, placement) {
   context.shadowBlur = 26;
   context.shadowOffsetX = 3;
   context.shadowOffsetY = 9;
-  context.fillStyle = "#f4ead7";
+  context.fillStyle = photoEdge?.color ?? "#f4ead7";
   context.fillRect(-paperW / 2 - border, -paperH - border, paperW + 2 * border, paperH + 2 * border);
   context.shadowColor = "transparent";
   context.translate(-paperW / 2, -paperH);
@@ -1140,20 +1169,59 @@ function drawLeopard(context, size) {
   }
 }
 
-function drawPrintFrames(context, items, cols, rows, cellWidth, cellHeight, gap) {
-  for (let index = 0; index < cols * rows; index++) {
-    const x = index % cols * (cellWidth + gap);
-    const y = Math.floor(index / cols) * (cellHeight + gap);
-    if (items[index]) context.drawImage(items[index].image, x, y, cellWidth, cellHeight);
-    else {
-      context.fillStyle = "#eae4db";
-      context.fillRect(x, y, cellWidth, cellHeight);
-    }
+function photoBorder() {
+  const color = {white: "#ffffff", black: "#141212"}[get("photo-border").value];
+  if (color) return {color, width: Number(get("border-width").value) / 100};
+  return undefined;
+}
+
+function drawPhotoFrame(context, image, x, y, w, h, edge) {
+  const inset = edge?.width ?? 0;
+  if (edge || !image) {
+    context.fillStyle = edge?.color ?? "#eae4db";
+    context.fillRect(x, y, w, h);
+  }
+  if (image) {
+    const inner = 1 - 2 * inset;
+    context.drawImage(image, x + w * inset, y + h * inset, w * inner, h * inner);
   }
 }
 
-function drawPrint(surface, items, cols, rows, paper, scale, placement = denimPlacement) {
-  if (paper === "denim") return drawDenimPrint(surface, items, cols, rows, scale, placement);
+function drawPrintFrames(context, items, cols, rows, cellWidth, cellHeight, gap, edge) {
+  for (let index = 0; index < cols * rows; index++) {
+    const x = index % cols * (cellWidth + gap);
+    const y = Math.floor(index / cols) * (cellHeight + gap);
+    drawPhotoFrame(context, items[index]?.image, x, y, cellWidth, cellHeight, edge);
+  }
+}
+
+let walnutTable;
+let walnutLoading;
+
+function loadWalnutTable() {
+  if (walnutLoading) return walnutLoading;
+  walnutLoading = loadPaperImage("dark-walnut-table.jpg").then(image => {
+    walnutTable = image;
+    if (get("paper").value === "walnut") updateProof();
+  });
+  return walnutLoading;
+}
+
+function drawPaperBackground(context, paper, w, h) {
+  if (paper === "walnut" && walnutTable) {
+    const cropW = Math.min(walnutTable.width, walnutTable.height * w / h);
+    const cropH = cropW * h / w;
+    context.drawImage(walnutTable, (walnutTable.width - cropW) / 2,
+      (walnutTable.height - cropH) / 2, cropW, cropH, 0, 0, w, h);
+    return;
+  }
+  const plainPapers = {ivory: "#eee2cc", ink: "#25211f", "vintage-red": "#892e3b", walnut: "#35251d"};
+  context.fillStyle = plainPapers[paper] ?? context.createPattern(paperTile(paper), "repeat");
+  context.fillRect(0, 0, w, h);
+}
+
+function drawPrint(surface, items, cols, rows, paper, scale, placement = denimPlacement, edge) {
+  if (paper === "denim") return drawDenimPrint(surface, items, cols, rows, scale, placement, edge);
   const framed = paper !== "plain";
   const centered = framed && cols * rows === 1;
   const strip = rows === 4;
@@ -1166,10 +1234,7 @@ function drawPrint(surface, items, cols, rows, paper, scale, placement = denimPl
   surface.width = centered ? 1500 : gridWidth + 2 * margin;
   surface.height = centered ? 1950 : gridHeight + 2 * margin + (framed ? 30 : 0);
   const context = surface.getContext("2d");
-  if (paper === "ivory") context.fillStyle = "#eee2cc";
-  else if (paper === "ink") context.fillStyle = "#25211f";
-  else if (framed) context.fillStyle = context.createPattern(paperTile(paper), "repeat");
-  if (framed) context.fillRect(0, 0, surface.width, surface.height);
+  if (framed) drawPaperBackground(context, paper, surface.width, surface.height);
   const actualScale = framed ? scale : 1;
   const left = (surface.width - gridWidth * actualScale) / 2;
   const top = centered ? (surface.height - gridHeight * actualScale) / 2 :
@@ -1177,7 +1242,7 @@ function drawPrint(surface, items, cols, rows, paper, scale, placement = denimPl
   context.save();
   context.translate(left, top);
   context.scale(actualScale, actualScale);
-  drawPrintFrames(context, items, cols, rows, cellWidth, cellHeight, gap);
+  drawPrintFrames(context, items, cols, rows, cellWidth, cellHeight, gap, edge);
   context.restore();
   watermark(context, surface.width, surface.height, centered ? width : cellWidth);
 }
@@ -1189,7 +1254,8 @@ function printSettings() {
     cols, rows,
     paper: get("paper").value,
     scale: Number(get("scale").value) / 100,
-    placement: {...denimPlacement}
+    placement: {...denimPlacement},
+    edge: photoBorder()
   };
 }
 
@@ -1201,7 +1267,7 @@ function updateProof() {
   clearInterval(previewTimer);
   const motion = motionMode();
   const settings = printSettings();
-  const {cols, rows, paper, scale} = settings;
+  const {cols, rows, paper, scale, edge} = settings;
   const items = getSelectedPhotos();
   const needed = cols * rows;
   const complete = motion ? items.length >= 2 : items.length === needed;
@@ -1211,6 +1277,8 @@ function updateProof() {
   get("export").disabled = !complete || exporting;
   get("share").disabled = !complete || exporting;
   get("scale").disabled = paper === "plain";
+  get("border-width").disabled = !edge;
+  get("border-width-value").textContent = `${get("border-width").value || 4}%`;
   get("scale-value").textContent = paper === "plain" ? "100%" : `${Math.round(scale * 100)}%`;
   get("proof-empty").hidden = items.length > 0;
   proof.hidden = !items.length;
@@ -1223,8 +1291,9 @@ function updateProof() {
   redrawDenimPreview = undefined;
   if (!items.length) return;
   if (paper === "denim") loadDenimCloth();
+  if (paper === "walnut") loadWalnutTable();
   let frameIndex = 0;
-  const redraw = () => drawPrint(proof, motion ? [items[frameIndex]] : items, cols, rows, paper, scale);
+  const redraw = () => drawPrint(proof, motion ? [items[frameIndex]] : items, cols, rows, paper, scale, denimPlacement, edge);
   if (movable) redrawDenimPreview = redraw;
   redraw();
   if (motion && items.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1264,6 +1333,8 @@ get("paper").onchange = () => {
   updateProof();
 };
 get("scale").oninput = updateProof;
+get("photo-border").onchange = updateProof;
+get("border-width").oninput = updateProof;
 
 function png(surface) {
   return new Promise((resolve, reject) => {
@@ -1275,10 +1346,10 @@ function motionClip(items, settings) {
   const types = ["video/mp4", "video/webm;codecs=vp9", "video/webm"];
   const mimeType = types.find(type => globalThis.MediaRecorder?.isTypeSupported(type));
   if (!mimeType || !proof.captureStream) throw new Error("Motion export is unavailable in this browser.");
-  const {paper, scale, placement} = settings;
+  const {paper, scale, placement, edge} = settings;
   const stills = items.map(photo => {
     const surface = canvas(1, 1);
-    drawPrint(surface, [photo], 1, 1, paper, scale, placement);
+    drawPrint(surface, [photo], 1, 1, paper, scale, placement, edge);
     return surface;
   });
   const first = stills[0];
@@ -1336,9 +1407,13 @@ async function printExport() {
     await loadDenimCloth();
     if (!denimCloth) throw new Error("The denim texture did not load. Refresh the page and try again.");
   }
+  if (settings.paper === "walnut") {
+    await loadWalnutTable();
+    if (!walnutTable) throw new Error("The walnut texture did not load. Refresh the page and try again.");
+  }
   if (motion) return motionClip(items, settings);
   const output = canvas(1, 1);
-  drawPrint(output, items, settings.cols, settings.rows, settings.paper, settings.scale, settings.placement);
+  drawPrint(output, items, settings.cols, settings.rows, settings.paper, settings.scale, settings.placement, settings.edge);
   return png(output);
 }
 

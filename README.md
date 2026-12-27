@@ -15,7 +15,8 @@ lenskey is a browser photo booth for taking selfies, making vintage-style prints
 ### Edit and arrange
 
 - **Contact sheet.** Capture or import up to 16 frames. Choose filters after capture to grade the whole image, including its backdrop. For black and white, try **Soft Matte** for gentler contrast, **Deep Noir** for deeper shadows, **Classic** for a traditional film look, or **Fine Grain** for subtler texture.
-- **Print layouts.** Select frames in the order you want them to appear. Choose a single portrait, a 2×2 grid, a four-frame vertical strip, or a 3×3 grid. Try woven or brushed tartan, **Indigo denim pocket**, striped denim, leopard print, or solid paper. Use **Photo size** to adjust the image area, or choose **Borderless** for edge-to-edge photos.
+- **Print layouts.** Select frames in the order you want them to appear. Choose a single portrait, a 2×2 grid, a four-frame vertical strip, or a 3×3 grid. Try woven or brushed tartan, **Indigo denim pocket**, striped denim, leopard print, solid **Vintage red**, or **Dark walnut tabletop** with irregular wood grain. Use **Photo size** to adjust the image area, or choose **Borderless** for edge-to-edge photos.
+- **Photo border.** Choose **Original**, **White**, or **Black**, then use **Border width** to adjust it. This also applies to individual photo exports from the contact sheet. On the denim pocket, the border controls the rim of the whole print.
 - **Indigo denim pocket.** Coarse indigo twill, one pocket, and an ivory-embroidered lenskey wordmark. Drag the print left or right to position it, or up and down to adjust how much sits behind the seam. You can also focus the preview and use the arrow keys, or choose **Reset position**. All denim-pocket print layouts export on a 1500 × 1950 canvas.
 - **Motion clips.** In **Live photo**, select two to four frames to preview them in a loop. The export is a silent MP4 or WebM clip, depending on the browser.
 
@@ -38,7 +39,8 @@ lenskey 是一个网页版自拍照相馆。你可以直接拍照，也可以导
 ### 选片与排版
 
 - **底片区。** 拍摄和导入共可保留 16 张。滤镜在拍完后单独选择，人物和背景一起调色。黑白菲林里，**Soft Matte** 反差柔和，**Deep Noir** 暗部更深，**Classic** 有经典菲林的明暗和颗粒，**Fine Grain** 的颗粒更细。
-- **相纸拼图。** 按顺序选片，再挑单张、2×2 四宫格、四张竖条或 3×3 九宫格。背景有原版和毛绒格纹、深靛蓝牛仔口袋、条纹牛仔布、豹纹和纯色相纸。用 **Photo size** 调整照片大小，或选 **Borderless** 做满版拼图。
+- **相纸拼图。** 按顺序选片，再挑单张、2×2 四宫格、四张竖条或 3×3 九宫格。背景有原版和毛绒格纹、深靛蓝牛仔口袋、条纹牛仔布、豹纹、复古纯红（**Vintage red**）或带不规则木纹的深色胡桃木桌面（**Dark walnut tabletop**）。用 **Photo size** 调整照片大小，或选 **Borderless** 做满版拼图。
+- **照片边框。** 在 **Photo border** 选择原样、白边或黑边，再通过 **Border width** 调整边框宽度。此设置也适用于底片区单独导出的照片。牛仔口袋版会给整张相纸加边。
 - **深靛蓝牛仔口袋。** **Indigo denim pocket** 用粗斜纹牛仔布衬托相片，袋面靠下有米黄白色的 lenskey 刺绣。左右拖动可以微调位置，上下拖动可以改变插入深度。也可选中预览后按方向键，或点 **Reset position** 复位。这个背景下的拼图统一导出为 1500 × 1950。
 - **动态短片。** 在 **Live photo** 里选择 2–4 张即可预览循环切换，导出为无声 MP4 或 WebM，具体格式取决于浏览器。
 
