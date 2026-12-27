@@ -10,8 +10,8 @@
 <meta property="og:description" content="Take a shot, make a vintage print, or turn a few favorite frames into a motion clip.">
 <meta property="og:image" content="https://eunicegu1103.github.io/lenskeythephotobooth/lenskey-wordmark.png">
 <meta property="og:image:alt" content="lenskey in black serif lettering on white">
-<link rel="stylesheet" href="style.css?v=4">
-<script src="booth.js?v=6" defer></script>
+<link rel="stylesheet" href="style.css?v=7">
+<script src="booth.js?v=7" defer></script>
 </head>
 <body>
 <header><a class="brand" href="./" aria-label="lenskey home">lenskey<span>.</span></a><span class="header-label">photo booth</span></header>
@@ -130,6 +130,10 @@
         <label>Photo size <output id="scale-value" for="scale">100%</output>
           <input id="scale" type="range" min="20" max="100" value="100">
         </label>
+        <div id="denim-position-controls" class="denim-position" hidden>
+          <p id="denim-position-help">Drag the print left or right to position it. Drag up or down to adjust how far it sits in the pocket. Arrow keys work on the preview, too.</p>
+          <button id="denim-position-reset" type="button">Reset position</button>
+        </div>
         <p id="selection" role="status"></p>
         <div class="export-actions">
           <button id="export" class="primary" disabled>Download PNG</button>

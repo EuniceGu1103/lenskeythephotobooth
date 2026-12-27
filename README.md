@@ -15,7 +15,7 @@ lenskey is a browser photo booth for taking selfies, making vintage-style prints
 ### Edit and arrange
 
 - **Contact sheet.** Capture or import up to 16 frames. Choose filters after capture to grade the whole image, including its backdrop. For black and white, try **Soft Matte** for gentler contrast, **Deep Noir** for deeper shadows, **Classic** for a traditional film look, or **Fine Grain** for subtler texture.
-- **Print layouts.** Select frames in the order you want them to appear. Choose a single portrait, a 2×2 grid, a four-frame vertical strip, or a 3×3 grid. Try woven or brushed tartan, a light-wash jeans pocket, striped denim, leopard print, or solid paper. Denim Pocket keeps the same 1500 × 1950 portrait canvas across layouts, with the bottom of the last photo partly tucked behind the seam. Use **Photo size** to adjust the image area on the paper, or choose **Borderless** for edge-to-edge photos.
+- **Print layouts.** Select frames in the order you want them to appear. Choose a single portrait, a 2×2 grid, a four-frame vertical strip, or a 3×3 grid. Try woven or brushed tartan, a light-wash jeans pocket, striped denim, leopard print, or solid paper. Denim Pocket keeps the same 1500 × 1950 portrait canvas across layouts, with the bottom of the last photo partly behind the seam. Drag the preview to move the print or change how deep it sits in the pocket. Use the arrow keys on the preview or **Reset position** as alternatives. Use **Photo size** to adjust the image area on the paper, or choose **Borderless** for edge-to-edge photos.
 - **Motion clips.** In **Live photo**, select two to four frames to preview them in a loop. The export is a silent MP4 or WebM clip, depending on the browser.
 
 ### Save and share
@@ -37,7 +37,7 @@ lenskey 是一个网页版自拍照相馆。你可以直接拍照，也可以导
 ### 选片与排版
 
 - **底片区。** 拍摄和导入共可保留 16 张。滤镜在拍完后单独选择，人物和背景一起调色。黑白菲林里，**Soft Matte** 反差柔和，**Deep Noir** 暗部更深，**Classic** 有经典菲林的明暗和颗粒，**Fine Grain** 的颗粒更细。
-- **相纸拼图。** 按想要的顺序选片，再挑单张、2×2 四宫格、四张竖条或 3×3 九宫格。可搭配原版或毛绒格纹、浅蓝牛仔口袋、条纹牛仔布、豹纹或纯色相纸，牛仔口袋版统一使用 1500 × 1950 画布，照片轻斜，最后一排的下缘藏在缝口后，用 **Photo size** 调整相纸上的照片大小。**Borderless** 适合做满版拼图。
+- **相纸拼图。** 按想要的顺序选片，再挑单张、2×2 四宫格、四张竖条或 3×3 九宫格。可搭配原版或毛绒格纹、浅蓝牛仔口袋、条纹牛仔布、豹纹或纯色相纸，牛仔口袋版统一使用 1500 × 1950 画布，照片轻斜，最后一排的下缘藏在缝口后。可拖动预览调整左右位置和插入深度，也可以用方向键移动或点 **Reset position** 复位，用 **Photo size** 调整相纸上的照片大小。**Borderless** 适合做满版拼图。
 - **动态短片。** 在 **Live photo** 里选择 2–4 张即可预览循环切换，导出为无声 MP4 或 WebM，具体格式取决于浏览器。
 
 ### 保存与分享

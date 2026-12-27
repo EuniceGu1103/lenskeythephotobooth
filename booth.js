@@ -978,44 +978,26 @@ function brushedTartan(source) {
 
 let denimCloth;
 let denimLoading;
+const denimPlacement = {x: 0, depth: .22};
+const denimWidth = 1500;
+const denimHeight = 1950;
+// This path follows the top edge of the photographed pocket, in output pixels.
+const denimLip = "M0 1331 C250 1339 485 1353 750 1355 C1035 1356 1275 1336 1500 1318";
+const denimPocket = new Path2D(`${denimLip} V${denimHeight} H0 Z`);
+let redrawDenimPreview;
+let denimDrag;
+let denimFramePending = false;
 
 function loadDenimCloth() {
   if (denimLoading) return denimLoading;
   denimLoading = new Promise(resolve => {
     const fabric = new Image();
     fabric.onload = () => {
-      const side = 850;
-      const overlap = 36;
-      const size = side + overlap;
-      const raw = canvas(size, size);
-      const texture = raw.getContext("2d", {willReadFrequently: true});
-      texture.drawImage(fabric, 0, 0, size, size);
-      const source = texture.getImageData(0, 0, size, size).data;
-      denimCloth = canvas(side, side);
-      const tile = denimCloth.getContext("2d");
-      const result = tile.createImageData(side, side);
-      for (let y = 0; y < side; y++) {
-        const blendY = Math.max(0, 1 - y / overlap);
-        const nextY = blendY ? y + side : y;
-        for (let x = 0; x < side; x++) {
-          const blendX = Math.max(0, 1 - x / overlap);
-          const nextX = blendX ? x + side : x;
-          const output = (y * side + x) * 4;
-          for (let ch = 0; ch < 3; ch++) {
-            const top = source[(y * size + x) * 4 + ch] * (1 - blendX) +
-              source[(y * size + nextX) * 4 + ch] * blendX;
-            const bottom = source[(nextY * size + x) * 4 + ch] * (1 - blendX) +
-              source[(nextY * size + nextX) * 4 + ch] * blendX;
-            result.data[output + ch] = top * (1 - blendY) + bottom * blendY;
-          }
-          result.data[output + 3] = 255;
-        }
-      }
-      tile.putImageData(result, 0, 0);
+      denimCloth = fabric;
       resolve();
     };
     fabric.onerror = () => resolve();
-    fabric.src = "light-denim.jpg";
+    fabric.src = "denim-pocket-photo.jpg";
   });
   denimLoading.then(() => {
     if (get("paper").value === "denim") updateProof();
@@ -1023,57 +1005,47 @@ function loadDenimCloth() {
   return denimLoading;
 }
 
-function denimSeam(context, path, size, opacity = 1) {
-  context.save();
-  context.globalAlpha = opacity;
-  context.lineCap = "round";
-  context.strokeStyle = "#344a62";
-  context.lineWidth = size * 1.65;
-  context.stroke(path);
-  context.strokeStyle = "#e4c69b";
-  context.lineWidth = size * .65;
-  context.setLineDash([size * 1.25, size * 1.15]);
-  context.stroke(path);
-  context.restore();
-}
-
-function drawDenimPrint(surface, items, cols, rows, scale) {
+function denimPrintGeometry(cols, rows, scale) {
   const gap = rows === 4 ? 18 : 24;
   const gridW = cols * width + (cols - 1) * gap;
   const gridH = rows * height + (rows - 1) * gap;
-  const w = surface.width = 1500;
-  const h = surface.height = 1950;
+  const zoom = scale * Math.min(denimWidth * .61 / gridW, denimHeight * .64 / gridH);
+  return {gap, zoom, paperW: gridW * zoom, paperH: gridH * zoom, frameH: height * zoom};
+}
+
+function drawDenimBackdrop(context, pocketOnly = false) {
+  if (denimCloth) {
+    context.drawImage(denimCloth, 0, 0, denimWidth, denimHeight);
+  } else {
+    context.fillStyle = context.createPattern(paperTile("denim"), "repeat");
+    context.fillRect(0, 0, denimWidth, denimHeight);
+    if (pocketOnly) {
+      const shade = context.createLinearGradient(0, 1315, 0, denimHeight);
+      shade.addColorStop(0, "#223b52a0");
+      shade.addColorStop(.035, "#c8dded4d");
+      shade.addColorStop(1, "#1737563d");
+      context.fillStyle = shade;
+      context.fillRect(0, 1280, denimWidth, 670);
+    }
+  }
+}
+
+function drawDenimPrint(surface, items, cols, rows, scale, placement) {
+  surface.width = denimWidth;
+  surface.height = denimHeight;
   const context = surface.getContext("2d");
-  const cloth = context.createPattern(denimCloth ?? paperTile("denim"), "repeat");
-  const shade = context.createLinearGradient(0, 0, w, h);
-  shade.addColorStop(0, "#fcfeff22");
-  shade.addColorStop(.55, "#8da7be10");
-  shade.addColorStop(1, "#192e4b2e");
-  context.fillStyle = cloth;
-  context.fillRect(0, 0, w, h);
-  context.fillStyle = shade;
-  context.fillRect(0, 0, w, h);
+  drawDenimBackdrop(context);
 
-  const opening = h * .68;
-  const seamWidth = w * .005;
-  const lip = `M-70 ${opening + 41} Q${w * .48} ${opening + 6} ${w + 70} ${opening - 40}`;
-  const welt = new Path2D(lip);
-  const pocket = new Path2D(`${lip} L${w + 70} ${h + 70} H-70 Z`);
-  denimSeam(context, new Path2D(`M${w * .047} 0 Q${w * .036} ${h * .5} ${w * .057} ${h}`), seamWidth, .62);
-
-  const fit = Math.min((w * .61) / gridW, (h * .64) / gridH);
-  const zoom = scale * fit;
-  const paperW = gridW * zoom;
-  const paperH = gridH * zoom;
+  const {gap, zoom, paperW, paperH, frameH} = denimPrintGeometry(cols, rows, scale);
   const border = Math.max(9, 24 * scale);
-  const lastFrameH = height * zoom;
-  const paperBottom = opening + lastFrameH * .22;
+  const paperBottom = 1354 + frameH * placement.depth;
   context.save();
-  context.translate(w * .505, paperBottom);
+  context.translate(denimWidth * (.505 + placement.x), paperBottom);
   context.rotate(-Math.PI / 52);
-  context.shadowColor = "#14253975";
-  context.shadowBlur = w * .024;
-  context.shadowOffsetY = w * .008;
+  context.shadowColor = "#16263852";
+  context.shadowBlur = 26;
+  context.shadowOffsetX = 3;
+  context.shadowOffsetY = 9;
   context.fillStyle = "#f4ead7";
   context.fillRect(-paperW / 2 - border, -paperH - border, paperW + 2 * border, paperH + 2 * border);
   context.shadowColor = "transparent";
@@ -1083,35 +1055,59 @@ function drawDenimPrint(surface, items, cols, rows, scale) {
   context.restore();
 
   context.save();
-  context.shadowColor = "#12233d80";
-  context.shadowBlur = w * .012;
-  context.shadowOffsetY = -w * .005;
-  context.fillStyle = cloth;
-  context.fill(pocket);
+  context.clip(denimPocket);
+  drawDenimBackdrop(context, true);
   context.restore();
-  context.save();
-  context.clip(pocket);
-  context.save();
-  context.translate(51, 32);
-  context.fillStyle = cloth;
-  context.fillRect(-51, -32, w, h);
-  context.restore();
-  const fold = context.createLinearGradient(0, opening - 42, 0, h);
-  fold.addColorStop(0, "#eaf5ff80");
-  fold.addColorStop(.105, "#d9e9f258");
-  fold.addColorStop(.20, "#2d4b643a");
-  fold.addColorStop(.48, "#e2edfa29");
-  fold.addColorStop(1, "#1b365243");
-  context.fillStyle = fold;
-  context.fillRect(0, opening - 42, w, h - opening + 42);
-  context.restore();
-  denimSeam(context, welt, seamWidth, .8);
-  context.save();
-  context.translate(0, seamWidth * 2.7);
-  denimSeam(context, welt, seamWidth * .76);
-  context.restore();
-  watermark(context, w, h, width);
+  watermark(context, denimWidth, denimHeight, width);
 }
+
+function moveDenimPrint(x, depth) {
+  denimPlacement.x = Math.max(-.105, Math.min(.105, x));
+  denimPlacement.depth = Math.max(-.06, Math.min(.62, depth));
+  if (!denimFramePending) {
+    denimFramePending = true;
+    requestAnimationFrame(() => {
+      denimFramePending = false;
+      redrawDenimPreview?.();
+    });
+  }
+}
+
+proof.addEventListener("pointerdown", event => {
+  if (!redrawDenimPreview || denimDrag || event.button !== 0) return;
+  const bounds = proof.getBoundingClientRect();
+  const {cols, rows, scale} = printSettings();
+  const {frameH} = denimPrintGeometry(cols, rows, scale);
+  denimDrag = {
+    id: event.pointerId, startX: event.clientX, startY: event.clientY,
+    x: denimPlacement.x, depth: denimPlacement.depth,
+    displayWidth: bounds.width, displayFrameH: bounds.height * frameH / denimHeight
+  };
+  proof.setPointerCapture(event.pointerId);
+  proof.classList.add("is-dragging");
+});
+
+proof.addEventListener("pointermove", event => {
+  if (denimDrag?.id !== event.pointerId) return;
+  moveDenimPrint(denimDrag.x + (event.clientX - denimDrag.startX) / denimDrag.displayWidth,
+    denimDrag.depth + (event.clientY - denimDrag.startY) / denimDrag.displayFrameH);
+});
+
+proof.addEventListener("lostpointercapture", event => {
+  if (denimDrag?.id !== event.pointerId) return;
+  denimDrag = undefined;
+  proof.classList.remove("is-dragging");
+});
+
+proof.addEventListener("keydown", event => {
+  if (!redrawDenimPreview) return;
+  const move = {ArrowLeft: [-.009, 0], ArrowRight: [.009, 0], ArrowUp: [0, -.027], ArrowDown: [0, .027]}[event.key];
+  if (!move) return;
+  event.preventDefault();
+  moveDenimPrint(denimPlacement.x + move[0], denimPlacement.depth + move[1]);
+});
+
+get("denim-position-reset").onclick = () => moveDenimPrint(0, .22);
 
 function drawLeopard(context, size) {
   const rosette = new Path2D("M-15 -7 C-13 -14 0 -15 7 -10 L4 -5 C-2 -8 -9 -6 -10 0 C-12 5 -6 7 -3 9 L-7 12 C-13 10 -17 2 -15 -7 M11 -7 C18 -3 16 7 10 11 L4 12 L2 7 C9 5 10 0 8 -3 Z");
@@ -1157,8 +1153,8 @@ function drawPrintFrames(context, items, cols, rows, cellWidth, cellHeight, gap)
   }
 }
 
-function drawPrint(surface, items, cols, rows, paper, scale) {
-  if (paper === "denim") return drawDenimPrint(surface, items, cols, rows, scale);
+function drawPrint(surface, items, cols, rows, paper, scale, placement = denimPlacement) {
+  if (paper === "denim") return drawDenimPrint(surface, items, cols, rows, scale, placement);
   const framed = paper !== "plain";
   const centered = framed && cols * rows === 1;
   const strip = rows === 4;
@@ -1193,7 +1189,8 @@ function printSettings() {
   return {
     cols, rows,
     paper: get("paper").value,
-    scale: Number(get("scale").value) / 100
+    scale: Number(get("scale").value) / 100,
+    placement: {...denimPlacement}
   };
 }
 
@@ -1218,16 +1215,24 @@ function updateProof() {
   get("scale-value").textContent = paper === "plain" ? "100%" : `${Math.round(scale * 100)}%`;
   get("proof-empty").hidden = items.length > 0;
   proof.hidden = !items.length;
+  const movable = paper === "denim" && items.length > 0;
+  get("denim-position-controls").hidden = !movable;
+  proof.classList.toggle("denim-movable", movable);
+  proof.tabIndex = movable ? 0 : -1;
+  if (movable) proof.setAttribute("aria-describedby", "denim-position-help");
+  else proof.removeAttribute("aria-describedby");
+  redrawDenimPreview = undefined;
   if (!items.length) return;
   if (paper === "denim") loadDenimCloth();
   let frameIndex = 0;
-  const showFrame = () => {
-    drawPrint(proof, motion ? [items[frameIndex]] : items, cols, rows, paper, scale);
-    frameIndex = (frameIndex + 1) % items.length;
-  };
-  showFrame();
+  const redraw = () => drawPrint(proof, motion ? [items[frameIndex]] : items, cols, rows, paper, scale);
+  if (movable) redrawDenimPreview = redraw;
+  redraw();
   if (motion && items.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    previewTimer = setInterval(showFrame, 750);
+    previewTimer = setInterval(() => {
+      frameIndex = (frameIndex + 1) % items.length;
+      redraw();
+    }, 750);
   }
 }
 
@@ -1271,10 +1276,10 @@ function motionClip(items, settings) {
   const types = ["video/mp4", "video/webm;codecs=vp9", "video/webm"];
   const mimeType = types.find(type => globalThis.MediaRecorder?.isTypeSupported(type));
   if (!mimeType || !proof.captureStream) throw new Error("Motion export is unavailable in this browser.");
-  const {paper, scale} = settings;
+  const {paper, scale, placement} = settings;
   const stills = items.map(photo => {
     const surface = canvas(1, 1);
-    drawPrint(surface, [photo], 1, 1, paper, scale);
+    drawPrint(surface, [photo], 1, 1, paper, scale, placement);
     return surface;
   });
   const first = stills[0];
@@ -1331,7 +1336,7 @@ async function printExport() {
   if (settings.paper === "denim") await loadDenimCloth();
   if (motion) return motionClip(items, settings);
   const output = canvas(1, 1);
-  drawPrint(output, items, settings.cols, settings.rows, settings.paper, settings.scale);
+  drawPrint(output, items, settings.cols, settings.rows, settings.paper, settings.scale, settings.placement);
   return png(output);
 }
 
