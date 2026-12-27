@@ -887,7 +887,7 @@ function paperTile(kind) {
   const size = tartan?.period ?? (kind === "leopard" ? 232 : 144);
   const tile = canvas(size, size);
   const context = tile.getContext("2d");
-  context.fillStyle = tartan?.base ?? (kind === "leopard" ? "#bc8c5c" : kind === "denim" ? "#8baac1" : "#344357");
+  context.fillStyle = tartan?.base ?? (kind === "leopard" ? "#bc8c5c" : kind === "denim" ? "#344661" : "#344357");
   context.fillRect(0, 0, size, size);
   if (tartan) {
     for (const [x, w, color] of tartan.warp) {
@@ -982,7 +982,7 @@ const denimPlacement = {x: 0, depth: .22};
 const denimWidth = 1500;
 const denimHeight = 1950;
 // This path follows the top edge of the photographed pocket, in output pixels.
-const denimLip = "M0 1331 C250 1339 485 1353 750 1355 C1035 1356 1275 1336 1500 1318";
+const denimLip = "M0 1301 C160 1324 470 1337 750 1335 C1020 1337 1340 1324 1500 1299";
 const denimPocket = new Path2D(`${denimLip} V${denimHeight} H0 Z`);
 let redrawDenimPreview;
 let denimDrag;
@@ -997,7 +997,7 @@ function loadDenimCloth() {
       resolve();
     };
     fabric.onerror = () => resolve();
-    fabric.src = "denim-pocket-photo.jpg";
+    fabric.src = "indigo-embroidered-pocket.jpg";
   });
   denimLoading.then(() => {
     if (get("paper").value === "denim") updateProof();
@@ -1038,7 +1038,7 @@ function drawDenimPrint(surface, items, cols, rows, scale, placement) {
 
   const {gap, zoom, paperW, paperH, frameH} = denimPrintGeometry(cols, rows, scale);
   const border = Math.max(9, 24 * scale);
-  const paperBottom = 1354 + frameH * placement.depth;
+  const paperBottom = 1336 + frameH * placement.depth;
   context.save();
   context.translate(denimWidth * (.505 + placement.x), paperBottom);
   context.rotate(-Math.PI / 52);
@@ -1058,7 +1058,6 @@ function drawDenimPrint(surface, items, cols, rows, scale, placement) {
   context.clip(denimPocket);
   drawDenimBackdrop(context, true);
   context.restore();
-  watermark(context, denimWidth, denimHeight, width);
 }
 
 function moveDenimPrint(x, depth) {
@@ -1333,7 +1332,10 @@ async function printExport() {
   const settings = printSettings();
   const items = getSelectedPhotos();
   const motion = motionMode();
-  if (settings.paper === "denim") await loadDenimCloth();
+  if (settings.paper === "denim") {
+    await loadDenimCloth();
+    if (!denimCloth) throw new Error("The denim texture did not load. Refresh the page and try again.");
+  }
   if (motion) return motionClip(items, settings);
   const output = canvas(1, 1);
   drawPrint(output, items, settings.cols, settings.rows, settings.paper, settings.scale, settings.placement);

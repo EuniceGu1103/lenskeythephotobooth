@@ -15,12 +15,13 @@ lenskey is a browser photo booth for taking selfies, making vintage-style prints
 ### Edit and arrange
 
 - **Contact sheet.** Capture or import up to 16 frames. Choose filters after capture to grade the whole image, including its backdrop. For black and white, try **Soft Matte** for gentler contrast, **Deep Noir** for deeper shadows, **Classic** for a traditional film look, or **Fine Grain** for subtler texture.
-- **Print layouts.** Select frames in the order you want them to appear. Choose a single portrait, a 2×2 grid, a four-frame vertical strip, or a 3×3 grid. Try woven or brushed tartan, a light-wash jeans pocket, striped denim, leopard print, or solid paper. Denim Pocket keeps the same 1500 × 1950 portrait canvas across layouts, with the bottom of the last photo partly behind the seam. Drag the preview to move the print or change how deep it sits in the pocket. Use the arrow keys on the preview or **Reset position** as alternatives. Use **Photo size** to adjust the image area on the paper, or choose **Borderless** for edge-to-edge photos.
+- **Print layouts.** Select frames in the order you want them to appear. Choose a single portrait, a 2×2 grid, a four-frame vertical strip, or a 3×3 grid. Try woven or brushed tartan, **Indigo denim pocket**, striped denim, leopard print, or solid paper. Use **Photo size** to adjust the image area, or choose **Borderless** for edge-to-edge photos.
+- **Indigo denim pocket.** Coarse indigo twill, one pocket, and an ivory-embroidered lenskey wordmark. Drag the print left or right to position it, or up and down to adjust how much sits behind the seam. You can also focus the preview and use the arrow keys, or choose **Reset position**. All denim-pocket print layouts export on a 1500 × 1950 canvas.
 - **Motion clips.** In **Live photo**, select two to four frames to preview them in a loop. The export is a silent MP4 or WebM clip, depending on the browser.
 
 ### Save and share
 
-Individual photos and collages export as PNGs with a hand-drawn lenskey watermark. On a phone or tablet, tap **Save to Photos** and choose your device’s save-image action. If that action is unavailable, try long-pressing the image preview or downloading the file. **Share** opens the system share menu when supported and includes links to services such as Instagram, Rednote, and WeChat.
+Individual photos and collages export as PNGs. Individual photos and other collage styles use a hand-drawn lenskey watermark. Indigo denim pocket uses the embroidered wordmark on the fabric. On a phone or tablet, tap **Save to Photos** and choose your device’s save-image action. If that action is unavailable, try long-pressing the image preview or downloading the file. **Share** opens the system share menu when supported and includes links to services such as Instagram, Rednote, and WeChat.
 
 Save the frames you want to keep before closing or reloading the page. The contact sheet lives in the current tab, and virtual backgrounds process camera frames in your browser.
 
@@ -37,11 +38,12 @@ lenskey 是一个网页版自拍照相馆。你可以直接拍照，也可以导
 ### 选片与排版
 
 - **底片区。** 拍摄和导入共可保留 16 张。滤镜在拍完后单独选择，人物和背景一起调色。黑白菲林里，**Soft Matte** 反差柔和，**Deep Noir** 暗部更深，**Classic** 有经典菲林的明暗和颗粒，**Fine Grain** 的颗粒更细。
-- **相纸拼图。** 按想要的顺序选片，再挑单张、2×2 四宫格、四张竖条或 3×3 九宫格。可搭配原版或毛绒格纹、浅蓝牛仔口袋、条纹牛仔布、豹纹或纯色相纸，牛仔口袋版统一使用 1500 × 1950 画布，照片轻斜，最后一排的下缘藏在缝口后。可拖动预览调整左右位置和插入深度，也可以用方向键移动或点 **Reset position** 复位，用 **Photo size** 调整相纸上的照片大小。**Borderless** 适合做满版拼图。
+- **相纸拼图。** 按顺序选片，再挑单张、2×2 四宫格、四张竖条或 3×3 九宫格。背景有原版和毛绒格纹、深靛蓝牛仔口袋、条纹牛仔布、豹纹和纯色相纸。用 **Photo size** 调整照片大小，或选 **Borderless** 做满版拼图。
+- **深靛蓝牛仔口袋。** **Indigo denim pocket** 用粗斜纹牛仔布衬托相片，袋面靠下有米黄白色的 lenskey 刺绣。左右拖动可以微调位置，上下拖动可以改变插入深度。也可选中预览后按方向键，或点 **Reset position** 复位。这个背景下的拼图统一导出为 1500 × 1950。
 - **动态短片。** 在 **Live photo** 里选择 2–4 张即可预览循环切换，导出为无声 MP4 或 WebM，具体格式取决于浏览器。
 
 ### 保存与分享
 
-单张和拼图可保存为 PNG，带有手绘 lenskey 水印。在手机或平板上点 **Save to Photos**，再选择系统提供的相册保存操作；也可长按图片预览保存或下载文件。**Share** 在设备支持时会打开系统分享菜单，弹窗也有 Instagram、Rednote 和微信等入口。
+单张和拼图可保存为 PNG。单张和其他拼图样式使用手绘 lenskey 水印，牛仔口袋版使用袋面上的刺绣字标。在手机或平板上点 **Save to Photos**，再选择系统提供的相册保存操作；也可长按图片预览保存或下载文件。**Share** 在设备支持时会打开系统分享菜单，弹窗也有 Instagram、Rednote 和微信等入口。
 
 刷新或关闭页面前，记得保存要留的照片。底片只保留在当前标签页，虚拟背景在浏览器内处理。
