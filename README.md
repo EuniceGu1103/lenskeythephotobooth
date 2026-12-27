@@ -8,7 +8,7 @@ lenskey is a browser photo booth for taking selfies, making vintage-style prints
 
 ### Take a photo
 
-1. Choose **Enter booth → Start camera** and allow camera access. On phones and tablets, the **0.5× / 1×** buttons are below the preview. **1×** is selected by default and uses the standard front camera when the browser exposes it. On an ultra-wide-only feed, **1×** uses a center crop. **0.5×** shows the widest available front-camera view.
+1. Choose **Enter booth → Start camera** and allow camera access. On phones and tablets, the **0.5× / 1×** buttons are below the preview. **1×** is selected by default and uses the standard front camera when the browser exposes it. **0.5×** uses an exposed ultra-wide lens. If the browser cannot identify a physical front lens, lenskey keeps the available preview and leaves the unavailable zoom preset disabled. Use **Rear** to switch cameras. **Rear flash** controls the rear LED while the camera is open, when the browser exposes torch control.
 2. Use **Screen light preset**, **Light tint**, or **Screen light color** to turn the display into a fill light. **Portrait backdrop** changes the background inside the photo, with options such as charcoal gradient, burgundy velvet, and cream.
 3. Press Space or choose **Shoot**. The timer defaults to five seconds, with three- and ten-second options. **Four-shot session** counts down before each shot and assembles a strip automatically. Choose **Cancel** or press Esc to stop. Frames already taken stay in the contact sheet.
 
@@ -30,7 +30,7 @@ lenskey 是一个网页版自拍照相馆。你可以直接拍照，也可以导
 
 ### 拍摄
 
-1. 点击 **Enter booth → Start camera**，允许使用摄像头。手机和平板的取景框下方有 **0.5× / 1×** 切换按钮。默认选中 **1×**，优先使用浏览器提供的标准前置镜头。浏览器只提供超广角画面时，**1×** 会裁切画面中央。**0.5×** 显示设备可用的最宽前置视角。
+1. 点击 **Enter booth → Start camera**，允许使用摄像头。手机和平板的取景框下方有 **0.5× / 1×** 切换按钮。默认选中 **1×**，优先使用浏览器提供的标准前置镜头。**0.5×** 使用设备公开的超广角镜头。浏览器无法识别镜头时，页面保留可用画面，无法确认的倍率会禁用。点击 **Rear** 可切到后置，设备和浏览器支持时，可用 **Rear flash** 开关后置 LED。
 2. 用 **Screen light preset** 选择补光色，拖动 **Light tint** 调整颜色浓度，也可以用 **Screen light color** 自选颜色。想换照片里的背景，可以在 **Portrait backdrop** 里选炭灰渐变、酒红丝绒或奶油白等。
 3. 按空格或点击 **Shoot**。倒数默认为 5 秒，也可切换到 3 秒或 10 秒。**Four-shot session** 每张单独倒数，拍完自动排成竖条。点击 **Cancel** 或按 Esc 可停止连拍，已拍的照片会保留。
 

@@ -22,11 +22,12 @@ let selected = [];
 let nextId = 1;
 let stream;
 let cameraStart = 0;
-let frontCrop = 1;
+let cameraFacing = "user";
+let rearFlashAvailable = false;
+let changingFlash = false;
 let frontMode = "standard";
 let frontInputs = [];
-let changingFrontMode = false;
-const frontZoomedFromUltraWide = new WeakSet();
+let frontAvailable;
 let starting = false;
 let timer;
 let shotRun;
@@ -86,7 +87,7 @@ function shutterState() {
   const fourShots = get("shoot-mode").value === "four";
   const settingsReady = paintedBackdrop === get("backdrop").value;
   const shutter = get("shutter");
-  shutter.disabled = !stream || !ready || !settingsReady || starting || changingFrontMode || Boolean(shotRun) || importing ||
+  shutter.disabled = !stream || !ready || !settingsReady || starting || changingFlash || Boolean(shotRun) || importing ||
     remaining < (fourShots ? 4 : 1);
   shutter.firstChild.nodeValue = fourShots ? "Start four shots " : "Shoot ";
   get("capacity").textContent = String(photos.length).padStart(2, "0") + " / 16";
@@ -95,9 +96,13 @@ function shutterState() {
   get("backdrop").disabled = Boolean(shotRun);
   for (const [mode, id] of [["wide", "front-wide"], ["standard", "front-standard"]]) {
     const button = get(id);
-    button.disabled = starting || changingFrontMode || Boolean(shotRun);
+    button.disabled = starting || Boolean(shotRun) || Boolean(frontAvailable && !frontAvailable[mode]);
     button.setAttribute("aria-pressed", String(frontMode === mode));
   }
+  get("camera-front").disabled = get("camera-rear").disabled = starting || changingFlash || Boolean(shotRun);
+  get("camera-front").setAttribute("aria-pressed", String(cameraFacing === "user"));
+  get("camera-rear").setAttribute("aria-pressed", String(cameraFacing === "environment"));
+  get("rear-flash").disabled = !rearFlashAvailable || starting || changingFlash || Boolean(shotRun);
   get("cancel-shot").hidden = !shotRun;
   get("import-button").disabled = Boolean(shotRun) || importing || remaining === 0;
   const camera = get("camera-state");
@@ -126,7 +131,7 @@ function applyScreenLight(color) {
     const channel = Number.parseInt(color.slice(index, index + 2), 16);
     return Math.round(255 + (channel - 255) * tint);
   });
-  document.body.style.setProperty("--light", `rgb(${channels.join(" ")})`);
+  document.body.style.setProperty("--light", cameraFacing === "user" ? `rgb(${channels.join(" ")})` : "#ffffff");
   get("light-tint-value").textContent = `${Math.round(tint * 100)}%`;
 }
 
@@ -186,9 +191,9 @@ const standardFrontLabel = /(?:^|[\s(])1(?:[.,]0)?\s*[x×](?![a-z])|(?:standard|
 const frontLabel = /front|selfie|facing user|facetime|truedepth|center stage|前置|前鏡頭|前镜头|前面|インカメラ|전면/i;
 const ultraWideLabel = /ultra[\s-]*wide|(?:^|[\s(])0[.,]5\s*[x×]|超(?:广角|廣角|広角)|초광각/i;
 
-function frontCameraRequest(deviceId) {
+function cameraRequest(deviceId) {
   const video = {
-    facingMode: mobileDevice ? {exact: "user"} : {ideal: "user"},
+    facingMode: mobileDevice || cameraFacing === "environment" ? {exact: cameraFacing} : {ideal: cameraFacing},
     width: {ideal: 1280},
     height: {ideal: 960}
   };
@@ -208,18 +213,18 @@ function namedFrontCamera(mode) {
   });
 }
 
-async function openFrontCamera(devices, stillStarting, requestedId) {
+async function openCamera(devices, stillStarting, requestedId) {
   let media;
   try {
     if (requestedId) {
       try {
-        media = await devices.getUserMedia(frontCameraRequest(requestedId));
+        media = await devices.getUserMedia(cameraRequest(requestedId));
       } catch {
         if (!stillStarting()) return undefined;
       }
     }
-    if (!media) media = await devices.getUserMedia(frontCameraRequest());
-    if (mobileDevice && stillStarting() && !requestedId) {
+    if (!media) media = await devices.getUserMedia(cameraRequest());
+    if (cameraFacing === "user" && mobileDevice && stillStarting() && !requestedId) {
       frontInputs = await devices.enumerateDevices?.().catch(() => []) ?? [];
       const track = media.getVideoTracks()[0];
       const currentId = track.getSettings?.().deviceId;
@@ -228,10 +233,10 @@ async function openFrontCamera(devices, stillStarting, requestedId) {
         // Some mobile browsers can run only one camera track at a time.
         closeStream(media);
         try {
-          media = await devices.getUserMedia(frontCameraRequest(preferred.deviceId));
+          media = await devices.getUserMedia(cameraRequest(preferred.deviceId));
         } catch {
           if (!stillStarting()) return undefined;
-          media = await devices.getUserMedia(frontCameraRequest());
+          media = await devices.getUserMedia(cameraRequest());
         }
       }
     }
@@ -243,81 +248,102 @@ async function openFrontCamera(devices, stillStarting, requestedId) {
   }
 }
 
-async function frontFramingFor(track, mode) {
-  if (!mobileDevice) return {crop: 1, note: ""};
-  const ultraWide = ultraWideLabel.test(track.label);
-  const standard = !ultraWide && standardFrontLabel.test(track.label);
-  const initial = track.getSettings?.().zoom;
-  let zoom = initial;
-  const range = track.getCapabilities?.().zoom;
-  const target = mode === "standard" ? 1 :
-    range?.min < 1 ? Math.max(.5, range.min) : initial > 1 ? 1 : undefined;
-
-  if (target !== undefined && range?.min <= target && range?.max >= target && zoom !== target) {
-    try {
-      await track.applyConstraints({...track.getConstraints?.(), zoom: {exact: target}});
-      zoom = track.getSettings?.().zoom;
-      if (mode === "standard" && initial < 1 && zoom === 1) frontZoomedFromUltraWide.add(track);
-    } catch {
-      // A browser may advertise a zoom range and still reject a hardware change.
-    }
-  }
-
-  if (mode === "wide") {
-    let note = "Full front camera view";
-    if (zoom > .5 && zoom < 1) note = "Widest available hardware view";
-    if (standard && !(zoom < 1)) note = "No separate ultra-wide front camera available";
-    return {crop: 1, note};
-  }
-
-  if (Number.isFinite(zoom) && zoom > 0 && zoom < 1) {
-    return {crop: 1 / zoom, note: "1× crop"};
-  }
-  if (standard || zoom === 1 && frontZoomedFromUltraWide.has(track)) {
-    return {crop: 1, note: "Standard front view"};
-  }
-  // Generic iPad front-camera labels may hide an ultra-wide sensor and an ambiguous zoom value.
-  return ultraWide || iPad ? {crop: 2, note: "1× crop"} : {crop: 1, note: "Standard front view"};
+function physicalFrontMode(track) {
+  const deviceId = track.getSettings?.().deviceId;
+  const label = frontInputs.find(input => deviceId && input.deviceId === deviceId)?.label || track.label;
+  if (ultraWideLabel.test(label)) return "wide";
+  if (standardFrontLabel.test(label)) return "standard";
+  return undefined;
 }
 
-async function configureFrontFraming(active) {
-  const {crop, note} = await frontFramingFor(active.getVideoTracks()[0], frontMode);
-  if (stream !== active) return false;
-  frontCrop = crop;
-  get("front-framing-status").textContent = note;
-  return true;
+function syncFrontFraming(track) {
+  if (!mobileDevice) return;
+  const physical = physicalFrontMode(track);
+  frontAvailable = {
+    wide: physical === "wide" || Boolean(namedFrontCamera("wide")),
+    standard: physical === "standard" || Boolean(namedFrontCamera("standard"))
+  };
+  frontMode = physical;
+  get("front-framing-status").textContent = physical === "standard" ? "Native 1× front camera" :
+    physical === "wide" ? (frontAvailable.standard ? "Ultra-wide front camera" : "Ultra-wide front camera · native 1× unavailable") :
+    "Front camera · optical magnification unverified";
 }
 
-async function setFrontMode(mode) {
-  if (starting || changingFrontMode || shotRun || mode === frontMode) return;
-  frontMode = mode;
+function setFrontMode(mode) {
+  if (starting || shotRun || mode === frontMode) return;
   const active = stream;
   if (!active) {
+    frontMode = mode;
     shutterState();
     return;
   }
   const preferred = namedFrontCamera(mode);
-  const track = active.getVideoTracks()[0];
-  if (preferred && preferred.deviceId !== track.getSettings?.().deviceId && preferred.label !== track.label) {
+  if (preferred) {
     stopCamera();
-    await startCamera(preferred.deviceId);
-    return;
-  }
-  changingFrontMode = true;
-  ready = false;
-  paintedBackdrop = undefined;
-  shutterState();
-  try {
-    await configureFrontFraming(active);
-  } finally {
-    changingFrontMode = false;
-    shutterState();
+    frontMode = mode;
+    void startCamera(preferred.deviceId);
   }
 }
 
-get("front-framing-control").hidden = !mobileDevice;
+function toggleCameraControls() {
+  const rear = cameraFacing === "environment";
+  get("front-framing-control").hidden = !mobileDevice || rear;
+  get("screen-light-settings").hidden = rear;
+  get("rear-light-settings").hidden = !rear;
+  get("front-framing-status").hidden = rear;
+  applyScreenLight(get("light").value || "#ffffff");
+  shutterState();
+}
+
+function setCameraFacing(facing) {
+  if (starting || changingFlash || shotRun || facing === cameraFacing) return;
+  const wasRunning = Boolean(stream);
+  if (wasRunning) stopCamera();
+  cameraFacing = facing;
+  frontMode = "standard";
+  toggleCameraControls();
+  if (wasRunning) void startCamera();
+}
+
+function configureRearFlash(track) {
+  const torch = track.getCapabilities?.().torch;
+  rearFlashAvailable = torch === true || (Array.isArray(torch) && torch.includes(true));
+  get("rear-flash-status").textContent = rearFlashAvailable ?
+    "Keeps the rear LED on until switched off." : "Rear flash is unavailable in this browser or on this camera.";
+}
+
+get("rear-flash").onchange = async event => {
+  const checkbox = event.target;
+  const active = stream;
+  if (!active || cameraFacing !== "environment" || !rearFlashAvailable || changingFlash) return;
+  const track = active.getVideoTracks()[0];
+  const enabled = checkbox.checked;
+  changingFlash = true;
+  shutterState();
+  try {
+    const constraints = track.getConstraints?.() ?? {};
+    const advanced = (constraints.advanced ?? []).map(({torch, ...rest}) => rest);
+    await track.applyConstraints({...constraints, advanced:[...advanced, {torch:enabled}]});
+    if (stream !== active) return;
+    const actual = track.getSettings?.().torch;
+    if (typeof actual === "boolean" && actual !== enabled) throw new Error("Torch state did not change.");
+    get("rear-flash-status").textContent = enabled ? "Rear LED on." : "Rear LED off.";
+  } catch {
+    if (stream !== active) return;
+    checkbox.checked = track.getSettings?.().torch ?? !enabled;
+    get("rear-flash-status").textContent = "The camera did not accept the flash setting.";
+    // Stopping releases the LED if the browser cannot confirm it was turned off.
+    if (!enabled && checkbox.checked) stopCamera("Camera stopped because the rear LED could not be turned off.");
+  } finally {
+    changingFlash = false;
+    shutterState();
+  }
+};
+
 get("front-wide").onclick = () => setFrontMode("wide");
 get("front-standard").onclick = () => setFrontMode("standard");
+get("camera-front").onclick = () => setCameraFacing("user");
+get("camera-rear").onclick = () => setCameraFacing("environment");
 
 function stopCamera(message = "") {
   cameraStart++;
@@ -329,6 +355,10 @@ function stopCamera(message = "") {
   const previous = stream;
   stream = undefined;
   closeStream(previous);
+  frontAvailable = undefined;
+  rearFlashAvailable = false;
+  get("rear-flash").checked = false;
+  get("rear-flash-status").textContent = "Start the rear camera to check flash support.";
   get("front-framing-status").textContent = "";
   video.srcObject = null;
   live.getContext("2d").clearRect(0, 0, width, height);
@@ -351,10 +381,16 @@ async function startCamera(requestedId) {
   get("camera").disabled = true;
   get("status").textContent = "Waiting for camera permission…";
   try {
-    const active = await openFrontCamera(navigator.mediaDevices, () => cameraStart === start, requestedId);
+    const active = await openCamera(navigator.mediaDevices, () => cameraStart === start, requestedId);
     if (!active) return;
     stream = active;
-    if (!await configureFrontFraming(active)) return;
+    const track = active.getVideoTracks()[0];
+    const actualFacing = track.getSettings?.().facingMode;
+    if (actualFacing && actualFacing !== cameraFacing && (mobileDevice || cameraFacing === "environment")) {
+      throw new Error("Requested camera is unavailable.");
+    }
+    if (cameraFacing === "environment") configureRearFlash(track);
+    else syncFrontFraming(track);
     active.getVideoTracks()[0].addEventListener("ended", () => {
       if (stream === active) stopCamera("Camera disconnected.");
     });
@@ -368,7 +404,9 @@ async function startCamera(requestedId) {
     requestAnimationFrame(() => renderCamera(active));
   } catch (error) {
     if (cameraStart !== start) return;
-    const message = error.name === "NotAllowedError" ? "Allow camera access in your browser." : "Could not start the camera. Check whether another app is using it.";
+    const message = error.name === "NotAllowedError" ? "Allow camera access in your browser." :
+      cameraFacing === "environment" ? "Could not open the rear camera on this device." :
+      "Could not start the front camera. Check whether another app is using it.";
     stopCamera(message);
   } finally {
     starting = false;
@@ -380,12 +418,14 @@ async function startCamera(requestedId) {
 get("camera").onclick = () => stream ? stopCamera() : startCamera();
 
 function cropVideo() {
-  const sourceWidth = Math.min(video.videoWidth, video.videoHeight * width / height) / frontCrop;
+  const sourceWidth = Math.min(video.videoWidth, video.videoHeight * width / height);
   const sourceHeight = sourceWidth * height / width;
   const context = frame.getContext("2d");
   context.save();
-  context.translate(width, 0);
-  context.scale(-1, 1);
+  if (cameraFacing === "user") {
+    context.translate(width, 0);
+    context.scale(-1, 1);
+  }
   context.drawImage(video, (video.videoWidth - sourceWidth) / 2, (video.videoHeight - sourceHeight) / 2,
     sourceWidth, sourceHeight, 0, 0, width, height);
   context.restore();
@@ -474,10 +514,6 @@ let queuedCamera;
 
 async function renderCamera(active) {
   if (active !== stream) return;
-  if (changingFrontMode) {
-    requestAnimationFrame(() => renderCamera(active));
-    return;
-  }
   if (segmenting) {
     queuedCamera = active;
     return;
@@ -656,7 +692,7 @@ function capture() {
   const flash = get("flash");
   flash.classList.remove("active");
   void flash.offsetWidth;
-  flash.classList.add("active");
+  if (cameraFacing === "user") flash.classList.add("active");
   updateGallery();
   return id;
 }
@@ -1215,4 +1251,4 @@ get("share").onclick = () => openShare(printExport);
 window.addEventListener("pagehide", () => stopCamera());
 setDefaultScale();
 updateProof();
-shutterState();
+toggleCameraControls();

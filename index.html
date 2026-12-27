@@ -10,8 +10,8 @@
 <meta property="og:description" content="Take a shot, make a vintage print, or turn a few favorite frames into a motion clip.">
 <meta property="og:image" content="https://eunicegu1103.github.io/lenskeythephotobooth/lenskey-wordmark.png">
 <meta property="og:image:alt" content="lenskey in black serif lettering on white">
-<link rel="stylesheet" href="style.css?v=3">
-<script src="booth.js?v=3" defer></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script src="booth.js?v=4" defer></script>
 </head>
 <body>
 <header><a class="brand" href="./" aria-label="lenskey home">lenskey<span>.</span></a><span class="header-label">photo booth</span></header>
@@ -40,6 +40,10 @@
           <div id="flash"></div>
         </div>
         <div class="framing-row">
+          <div class="framing-picker" role="group" aria-label="Camera direction">
+            <button id="camera-front" type="button" aria-pressed="true">Front</button>
+            <button id="camera-rear" type="button" aria-pressed="false">Rear</button>
+          </div>
           <div id="front-framing-control" class="framing-picker" role="group" aria-label="Front camera framing">
             <button id="front-wide" type="button" aria-label="0.5× wide framing" aria-pressed="false">0.5×</button>
             <button id="front-standard" type="button" aria-label="1× standard framing" aria-pressed="true">1×</button>
@@ -50,6 +54,7 @@
         <p id="status" role="status"></p>
       </div>
       <div class="settings">
+        <div class="light-settings" id="screen-light-settings">
         <label>Screen light preset
           <select id="light-preset">
             <option value="#ffffff">Daylight</option>
@@ -70,6 +75,11 @@
           <input id="light-tint" type="range" min="0" max="100" value="65">
         </label>
         <label>Screen light color <input id="light" type="color" value="#ffffff"></label>
+        </div>
+        <div class="light-settings" id="rear-light-settings" hidden>
+          <label>Rear flash <input type="checkbox" id="rear-flash" disabled></label>
+          <small id="rear-flash-status" role="status">Start the rear camera to check flash support.</small>
+        </div>
         <label>Shooting mode
           <select id="shoot-mode">
             <option value="single">Single shot</option>
