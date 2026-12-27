@@ -119,9 +119,33 @@ get("shoot-mode").onchange = () => {
 };
 
 get("enter").onclick = () => {
-  get("intro").hidden = true;
-  get("booth").hidden = false;
-  get("camera").focus();
+  const intro = get("intro");
+  if (intro.hidden) return;
+  const transition = get("entry-transition");
+  const booth = get("booth");
+  intro.hidden = true;
+  booth.hidden = false;
+  window.scrollTo(0, 0);
+
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    get("camera").focus();
+    return;
+  }
+
+  booth.inert = true;
+  let fallback;
+  const finish = () => {
+    clearTimeout(fallback);
+    transition.onanimationend = null;
+    transition.hidden = true;
+    booth.inert = false;
+    get("camera").focus({preventScroll: true});
+  };
+  transition.onanimationend = event => {
+    if (event.target === transition) finish();
+  };
+  transition.hidden = false;
+  fallback = setTimeout(finish, 1250);
 };
 
 function applyScreenLight(color) {
@@ -1215,7 +1239,7 @@ function drawPaperBackground(context, paper, w, h) {
       (walnutTable.height - cropH) / 2, cropW, cropH, 0, 0, w, h);
     return;
   }
-  const plainPapers = {ivory: "#eee2cc", ink: "#25211f", "vintage-red": "#892e3b", walnut: "#35251d"};
+  const plainPapers = {ivory: "#eee2cc", ink: "#25211f", "vintage-red": "#641b25", walnut: "#35251d"};
   context.fillStyle = plainPapers[paper] ?? context.createPattern(paperTile(paper), "repeat");
   context.fillRect(0, 0, w, h);
 }
